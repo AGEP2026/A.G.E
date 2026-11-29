@@ -2962,7 +2962,7 @@
 
   .interaccion-cliente {
     border-bottom: 1px solid;
-    margin: 30px 80px auto ;
+    margin: 30px 0px auto ;
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     grid-row: 1;
@@ -3008,7 +3008,7 @@
     /* Seguir una sintaxis de las sombras  */
     box-shadow: 6px 8px 10px #ccc;
     grid-row: 1 / 7;
-    grid-column: 2/12;
+    grid-column: 2/10;
     height: 100%;
     margin: 30px 0px;
     border-radius: 10px;
@@ -3017,15 +3017,12 @@
   }
 
   .agregar-cliente form {
-    grid-column: 1/12;
     margin: 30px 5px;
     grid-row: 1/2;
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     background-color: #fff;
-    border: 1px solid #ccc;
-    box-shadow: 6px 8px 10px #ccc;
-    width: 70%;
+    width: 100%;
     border-radius: 10px;
   }
 
@@ -3081,14 +3078,11 @@
   }
 
   .agregar-cliente #imagen-AniadirCliente {
-    grid-column: 10/12;
-    grid-row: 1;
     margin: 50px 30px;
     max-width: 200px;
     min-width: 150px;
     max-height: 200px;
     min-height: 200px;
-    border: 1px solid #ccc;
     box-shadow: 6px 8px 10px #ccc;
   }
 
@@ -3096,13 +3090,8 @@
     filter:brightness(50%);
   }
 
-  /* #cambiarft{
-    grid-column: 10/12;
-    grid-row: 1;
-    max-width: 200px;
-  } */
 
- /* Agregar empleados */
+/* Agregar empleados */
   #area {
     grid-column: 5/9;
     border-radius: 8px;

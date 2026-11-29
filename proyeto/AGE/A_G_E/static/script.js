@@ -1551,7 +1551,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // Obtener empleados guardados
         let empleados = [];
         try {
-            const guardados = JSON.parse(localStorage.getItemById("empleados")) || [];
+             const guardados = JSON.parse(localStorage.getItem("empleados")) || [];
             empleados = Array.isArray(guardados) ? guardados : [];
         } catch (error) {
             empleados = [];
@@ -1559,7 +1559,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Crear nuevo empleado
         const nuevoEmpleado = {
-            id: `EMP-${Date.now()}`,
+            id: `EMP-${String(empleados.length + 1).padStart(3, "0")}`,
             nombre: nombre,
             telefono: telefono,
             correo: correo,
