@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 10-11-2026 a las 22:14:58
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- Tiempo de generación: 03-12-2026 a las 05:58:37
+-- Versión del servidor: 10.11.16-MariaDB
+-- Versión de PHP: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -106,6 +106,27 @@ INSERT INTO `auth_permission` (`id`, `name`, `content_type_id`, `codename`) VALU
 (42, 'Can change invoice item', 11, 'change_invoiceitem'),
 (43, 'Can delete invoice item', 11, 'delete_invoiceitem'),
 (44, 'Can view invoice item', 11, 'view_invoiceitem');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `categorias`
+--
+
+CREATE TABLE `categorias` (
+  `id` int(11) NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `descripcion` varchar(255) DEFAULT NULL,
+  `estado` varchar(20) NOT NULL DEFAULT 'activo',
+  `creado_en` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `categorias`
+--
+
+INSERT INTO `categorias` (`id`, `nombre`, `descripcion`, `estado`, `creado_en`) VALUES
+(1, 'General', 'Categoría inicial de prueba', 'activo', '2026-12-02 17:14:15');
 
 -- --------------------------------------------------------
 
@@ -233,7 +254,9 @@ CREATE TABLE `django_session` (
 --
 
 INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALUES
-('snr2q05l8vg4pxjlf0nbuo3aca9voza7', '.eJxVjMsOwiAQAP9lz4bwWCj06N1vILBspWpoUtqT8d9Nkx70OjOZN8S0bzXundc4FxhBweWX5URPbocoj9Tui6ClbeucxZGI03ZxWwq_rmf7N6ipVxiBLMrBIiOpgkYG7xINbL13lo2UmRUjofa-WKZJm6ADkgo6KKNc1hN8vsMPNus:1xQsmt:dCtcNJf6rmCTHdWvB-IKIMWp4_a9fD01SY3kpfo0Shg', '2026-11-24 20:49:51.980082');
+('snr2q05l8vg4pxjlf0nbuo3aca9voza7', '.eJxVjMsOwiAQAP9lz4bwWCj06N1vILBspWpoUtqT8d9Nkx70OjOZN8S0bzXundc4FxhBweWX5URPbocoj9Tui6ClbeucxZGI03ZxWwq_rmf7N6ipVxiBLMrBIiOpgkYG7xINbL13lo2UmRUjofa-WKZJm6ADkgo6KKNc1hN8vsMPNus:1xQsmt:dCtcNJf6rmCTHdWvB-IKIMWp4_a9fD01SY3kpfo0Shg', '2026-11-24 20:49:51.980082'),
+('u2iwlak95zcxxihjtl7mmq6586b4lgje', '.eJxVjL0OgkAQBt9la3NZuB9ZSnuegdzdfghqIOGgMr67IaHQdmYyb-rjvo39XrD2k1JLFV1-WYr5ifkQ-ojzfTF5mbd1SuZIzGmL6RbF63a2f4MxlpFashZVYi9NdsjaQEI9gJ1AGRzEIzWOxSXxVwRvbc2oeQhBIXZQTvT5At0yN7U:1xYnSW:UjU-MvQCrRK16C25t_KdOjJ56w1SEbM0aGFgBaXU2Lo', '2026-12-16 16:45:32.427938'),
+('wjvkzvltam86sk1gkszuo1ydodyibc00', '.eJxVjL0OgkAQBt9la3NZuB9ZSnuegdzdfghqIOGgMr67IaHQdmYyb-rjvo39XrD2k1JLFV1-WYr5ifkQ-ojzfTF5mbd1SuZIzGmL6RbF63a2f4MxlpFashZVYi9NdsjaQEI9gJ1AGRzEIzWOxSXxVwRvbc2oeQhBIXZQTvT5At0yN7U:1xSnXR:CxDhPR9Wfsa7LjvfR81Bf0O-UUOdhjTDtaB8iafJ6aM', '2026-11-30 03:37:49.920566');
 
 -- --------------------------------------------------------
 
@@ -262,14 +285,6 @@ CREATE TABLE `invoices` (
   `fecha` datetime(6) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `invoices`
---
-
-INSERT INTO `invoices` (`id`, `empresa_nombre`, `empresa_rnc`, `empresa_direccion`, `empresa_correo`, `tipo`, `cliente`, `rnc`, `direccion`, `correo`, `comprobante_fiscal`, `metodo_pago`, `estado`, `tasa_impuesto`, `subtotal`, `impuesto`, `total`, `fecha`) VALUES
-(1, 'ASEO', '40239576586', 'Calle Principal Reparto Peralta', 'nathanmerk200@gmail.com', 'normal', 'PACO', '', 'su casa', 'cliente@paco.com', '40239576586', 'efectivo', 'Pagada', 18.00, 150.00, 27.00, 177.00, '2026-11-10 20:36:07.755480'),
-(2, 'ASEO', '40239576586', 'Calle Principal Reparto Peralta', 'nathanmerk200@gmail.com', 'normal', 'PAQUITO', '', 'SU CASA1', 'cliente@paco.com', '40239576586', 'tarjeta', 'Pagada', 18.00, 960.00, 172.80, 1132.80, '2026-11-10 20:45:07.111060');
-
 -- --------------------------------------------------------
 
 --
@@ -285,13 +300,53 @@ CREATE TABLE `invoice_items` (
   `factura_id` bigint(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------
+
 --
--- Volcado de datos para la tabla `invoice_items`
+-- Estructura de tabla para la tabla `productos`
 --
 
-INSERT INTO `invoice_items` (`id`, `producto`, `cantidad`, `precio_unitario`, `importe`, `factura_id`) VALUES
-(1, 'PANE', 15, 10.00, 150.00, 1),
-(2, 'CAFE', 2, 480.00, 960.00, 2);
+CREATE TABLE `productos` (
+  `id` int(11) NOT NULL,
+  `codigo` varchar(50) NOT NULL,
+  `nombre` varchar(150) NOT NULL,
+  `categoria_id` int(11) NOT NULL,
+  `stock` int(11) NOT NULL DEFAULT 0,
+  `precio` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `proveedor_id` int(11) DEFAULT NULL,
+  `estado` varchar(20) NOT NULL DEFAULT 'activo',
+  `creado_en` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `productos`
+--
+
+INSERT INTO `productos` (`id`, `codigo`, `nombre`, `categoria_id`, `stock`, `precio`, `proveedor_id`, `estado`, `creado_en`) VALUES
+(1, 'PRD-001', 'Producto de prueba', 1, 10, 250.00, 1, 'activo', '2026-12-02 17:15:44');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `proveedores`
+--
+
+CREATE TABLE `proveedores` (
+  `id` int(11) NOT NULL,
+  `nombre` varchar(150) NOT NULL,
+  `telefono` varchar(30) DEFAULT NULL,
+  `email` varchar(120) DEFAULT NULL,
+  `direccion` varchar(200) DEFAULT NULL,
+  `estado` varchar(20) NOT NULL DEFAULT 'activo',
+  `creado_en` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `proveedores`
+--
+
+INSERT INTO `proveedores` (`id`, `nombre`, `telefono`, `email`, `direccion`, `estado`, `creado_en`) VALUES
+(1, 'Proveedor Principal', '809-555-0100', 'ventas@proveedor.com', NULL, 'activo', '2026-12-02 17:14:50');
 
 -- --------------------------------------------------------
 
@@ -339,7 +394,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`last_login`, `is_superuser`, `first_name`, `last_name`, `email`, `is_staff`, `is_active`, `date_joined`, `user_id`, `username`, `password`) VALUES
-('2026-11-10 20:49:51.977746', 0, '', '', 'nathanmerk200@gmail.com', 0, 1, '2026-11-10 20:49:49.900696', 1, 'TATAN', 'pbkdf2_sha256$600000$8RXVCtU7nx3v2uydHX0EO1$pyGVyY3VRSEL21WcM7zl0W7+NFFabnQ9MA9iHEGrh1A='),
+('2026-12-02 16:45:32.423981', 0, '', '', 'nathanmerk200@gmail.com', 0, 1, '2026-11-10 20:49:49.900696', 1, 'TATAN', 'pbkdf2_sha256$1500000$HZDyiJjUVxwRGkaMJ1MluE$wewLlw5ECodNjvw13oIc0chdj2Qp/qrVYNT5rgjstTA='),
 (NULL, 1, '', '', 'ageproyect@gmail.com', 1, 1, '2026-11-10 21:14:13.881041', 2, 'admin', 'pbkdf2_sha256$600000$R123GFgIEwmEome7IsBev4$T/yJHt7cSu0X+huW6KCnXXyTzSThjDtGkOhODdoGOLY=');
 
 -- --------------------------------------------------------
@@ -405,6 +460,13 @@ ALTER TABLE `auth_permission`
   ADD UNIQUE KEY `auth_permission_content_type_id_codename_01ab375a_uniq` (`content_type_id`,`codename`);
 
 --
+-- Indices de la tabla `categorias`
+--
+ALTER TABLE `categorias`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_categorias_nombre` (`nombre`);
+
+--
 -- Indices de la tabla `company_profile`
 --
 ALTER TABLE `company_profile`
@@ -450,6 +512,21 @@ ALTER TABLE `invoices`
 ALTER TABLE `invoice_items`
   ADD PRIMARY KEY (`id`),
   ADD KEY `invoice_items_factura_id_e5f39a9f_fk_invoices_id` (`factura_id`);
+
+--
+-- Indices de la tabla `productos`
+--
+ALTER TABLE `productos`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_productos_codigo` (`codigo`),
+  ADD KEY `idx_productos_categoria` (`categoria_id`),
+  ADD KEY `idx_productos_proveedor` (`proveedor_id`);
+
+--
+-- Indices de la tabla `proveedores`
+--
+ALTER TABLE `proveedores`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indices de la tabla `roles`
@@ -511,6 +588,12 @@ ALTER TABLE `auth_permission`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
+-- AUTO_INCREMENT de la tabla `categorias`
+--
+ALTER TABLE `categorias`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT de la tabla `company_profile`
 --
 ALTER TABLE `company_profile`
@@ -538,13 +621,25 @@ ALTER TABLE `django_migrations`
 -- AUTO_INCREMENT de la tabla `invoices`
 --
 ALTER TABLE `invoices`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT de la tabla `invoice_items`
 --
 ALTER TABLE `invoice_items`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT de la tabla `productos`
+--
+ALTER TABLE `productos`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT de la tabla `proveedores`
+--
+ALTER TABLE `proveedores`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT de la tabla `users`
@@ -599,6 +694,13 @@ ALTER TABLE `django_admin_log`
 --
 ALTER TABLE `invoice_items`
   ADD CONSTRAINT `invoice_items_factura_id_e5f39a9f_fk_invoices_id` FOREIGN KEY (`factura_id`) REFERENCES `invoices` (`id`);
+
+--
+-- Filtros para la tabla `productos`
+--
+ALTER TABLE `productos`
+  ADD CONSTRAINT `fk_productos_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_productos_proveedor` FOREIGN KEY (`proveedor_id`) REFERENCES `proveedores` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `users_groups`
