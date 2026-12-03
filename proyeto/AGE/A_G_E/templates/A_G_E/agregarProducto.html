@@ -46,10 +46,20 @@
                         <textarea id="descripcion" name="descripcion" required></textarea>
 
                         <label for="categoria">Categoría:</label>
-                        <input type="text" id="categoria" name="categoria" required>
+                        <select id="categoria-existente" aria-label="Elegir una categoría existente">
+                            <option value="">Elegir categoría existente</option>
+                        </select>
+                        <input type="text" id="categoria" name="categoria" list="categorias-disponibles"
+                            placeholder="Agregar categoría" autocomplete="off" required>
+                        <datalist id="categorias-disponibles"></datalist>
 
                         <label for="proveedor">Proveedor:</label>
-                        <input type="text" id="proveedor" name="proveedor">
+                        <select id="proveedor-existente" aria-label="Elegir un proveedor existente">
+                            <option value="">Elegir proveedor existente</option>
+                        </select>
+                        <input type="text" id="proveedor" name="proveedor" list="proveedores-disponibles"
+                            placeholder="Agregar p,,roveedor" autocomplete="off">,,
+                        <datalist id="proveedores-disponibles"></datalist>
 
                         <label for="precio">Precio:</label>
                         <input type="number" id="precio" name="precio" min="0" step="0.01" required>
@@ -68,4 +78,4 @@
 
     
 </body>
-</html>
+</html>,  l,jj

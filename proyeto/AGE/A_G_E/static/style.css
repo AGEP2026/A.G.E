@@ -5133,6 +5133,7 @@ select:focus {
 
 .agregar-producto input[type="text"],
 .agregar-producto input[type="number"],
+.agregar-producto select,
 .agregar-producto textarea {
   width: 100%;
   padding: 10px 14px;
@@ -5149,6 +5150,7 @@ select:focus {
 
 
 .agregar-producto input:focus,
+.agregar-producto select:focus,
 .agregar-producto textarea:focus {
   border-color: #4f46e5;
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
@@ -5920,6 +5922,7 @@ body.activee .agregar-producto label{
 }
 
 body.activee .agregarfactura select,
+body.activee .agregar-producto select,
 body.activee #form-empleado select {
   background-color: #202124;
   color: #fff;
@@ -5927,7 +5930,8 @@ body.activee #form-empleado select {
 }
 
 body.activee .agregarfactura input,
-body.activee .agregar-producto input{
+body.activee .agregar-producto input,
+body.activee .agregar-producto textarea {
   background-color: #202124;
   color: #fff;
   border: 1px solid #fff;

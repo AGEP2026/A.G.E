@@ -1971,6 +1971,8 @@ function registrarMovimientoInventario(tipo, cantidad) {
 
 document.addEventListener('DOMContentLoaded', function () {
     const PRODUCTOS_KEY = 'productosAGE';
+    const CATEGORIAS_KEY = 'categoriasAGE';
+    const PROVEEDORES_KEY = 'proveedoresAGE';
     const formulario = document.getElementById('formAgregarProducto');
     const cuerpoInventario = document.getElementById('inventario-body');
     const busqueda = document.getElementById('buscar-inventario');
@@ -2016,6 +2018,78 @@ document.addEventListener('DOMContentLoaded', function () {
     function guardarProductos(productos) {
         localStorage.setItem(PRODUCTOS_KEY, JSON.stringify(productos));
         window.dispatchEvent(new Event("productosActualizados"));
+    }
+
+    function leerLista(key) {
+        try {
+            const elementos = JSON.parse(localStorage.getItem(key)) || [];
+            return Array.isArray(elementos)
+                ? [...new Set(elementos.filter(elemento => typeof elemento === 'string' && elemento.trim()).map(elemento => elemento.trim()))]
+                : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function guardarLista(key, elementos) {
+        localStorage.setItem(key, JSON.stringify([...new Set(elementos.filter(Boolean))]));
+    }
+
+    function actualizarOpciones(form, productos) {
+        const campos = [
+            {
+                campo: 'categoria',
+                select: document.getElementById('categoria-existente'),
+                datalist: document.getElementById('categorias-disponibles'),
+                key: CATEGORIAS_KEY,
+                propiedad: 'categoria',
+                etiqueta: 'Elegir categoría existente'
+            },
+            {
+                campo: 'proveedor',
+                select: document.getElementById('proveedor-existente'),
+                datalist: document.getElementById('proveedores-disponibles'),
+                key: PROVEEDORES_KEY,
+                propiedad: 'proveedor',
+                etiqueta: 'Elegir proveedor existente'
+            }
+        ];
+
+        campos.forEach(configuracion => {
+            const opciones = [...new Set([
+                ...leerLista(configuracion.key),
+                ...productos.map(producto => producto[configuracion.propiedad]).filter(Boolean)
+            ])].sort((a, b) => a.localeCompare(b, 'es'));
+            const select = configuracion.select;
+            const datalist = configuracion.datalist;
+            const campo = form.elements[configuracion.campo];
+
+            select.textContent = '';
+            const opcionInicial = document.createElement('option');
+            opcionInicial.value = '';
+            opcionInicial.textContent = configuracion.etiqueta;
+            select.appendChild(opcionInicial);
+            datalist.textContent = '';
+
+            opciones.forEach(valor => {
+                const opcion = document.createElement('option');
+                opcion.value = valor;
+                opcion.textContent = valor;
+                select.appendChild(opcion);
+
+                const sugerencia = document.createElement('option');
+                sugerencia.value = valor;
+                datalist.appendChild(sugerencia);
+            });
+
+            select.value = opciones.includes(campo.value) ? campo.value : '';
+            select.addEventListener('change', () => {
+                campo.value = select.value;
+            });
+            campo.addEventListener('input', () => {
+                if (campo.value !== select.value) select.value = '';
+            });
+        });
     }
 
     function siguienteCodigo(productos) {
@@ -2110,11 +2184,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const idEdicion = parametros.get('editar');
         const productos = leerProductos();
         const productoEdicion = productos.find(producto => producto.id === idEdicion);
+        actualizarOpciones(formulario, productos);
 
         if (productoEdicion) {
             ['nombre', 'descripcion', 'categoria', 'proveedor', 'precio', 'cantidad'].forEach(campo => {
                 formulario.elements[campo].value = productoEdicion[campo] ?? '';
             });
+            document.getElementById('categoria-existente').value = productoEdicion.categoria;
+            document.getElementById('proveedor-existente').value = productoEdicion.proveedor || '';
             formulario.querySelector('button[type="submit"]').textContent = 'Guardar cambios';
             document.querySelector('.tit').textContent = 'Editar Producto';
         }
@@ -2136,14 +2213,26 @@ document.addEventListener('DOMContentLoaded', function () {
             const nuevosProductos = productoEdicion
                 ? productos.map(item => item.id === productoEdicion.id ? producto : item)
                 : [...productos, producto];
+            const categorias = [
+                ...leerLista(CATEGORIAS_KEY),
+                ...productos.map(item => item.categoria),
+                producto.categoria
+            ];
+            const proveedores = [
+                ...leerLista(PROVEEDORES_KEY),
+                ...productos.map(item => item.proveedor),
+                producto.proveedor
+            ].filter(Boolean);
             const cantidadEntrada = productoEdicion
                 ? Math.max(producto.cantidad - (Number(productoEdicion.cantidad) || 0), 0)
                 : producto.cantidad;
             try {
                 if (cantidadEntrada > 0) registrarMovimientoInventario('entrada', cantidadEntrada);
                 guardarProductos(nuevosProductos);
+                guardarLista(CATEGORIAS_KEY, categorias);
+                guardarLista(PROVEEDORES_KEY, proveedores);
             } catch (error) {
-                alert(`No se pudo registrar el movimiento de inventario: ${error.message}`);
+                alert(`No se pudo guardar el producto y sus opciones: ${error.message}`);
                 return;
             }
             registrarNotificacion(
