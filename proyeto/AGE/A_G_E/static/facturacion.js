@@ -101,9 +101,41 @@ document.addEventListener('DOMContentLoaded', function () {
         const datosEmpresa = document.getElementById('datos-empresa-factura');
         const tasaImpuesto = () => Number(campo('tasa-impuesto-factura').value);
         const redondear = valor => Math.round((valor + Number.EPSILON) * 100) / 100;
+        const inventario = new Map();
         const subtotalActual = () => redondear(listaItems.reduce(
             (suma, item) => suma + item.cantidad * item.precio, 0
         ));
+
+        async function cargarProductos() {
+            try {
+                const respuesta = await fetch(contenedor.dataset.productsUrl);
+                const datos = await respuesta.json();
+                if (!respuesta.ok || !Array.isArray(datos.productos)) {
+                    throw new Error(datos.error || 'No se pudieron cargar los productos del inventario.');
+                }
+                const selector = campo('fact-producto');
+                selector.replaceChildren(new Option('Selecciona un producto', ''));
+                datos.productos.forEach(producto => {
+                    inventario.set(String(producto.id), producto);
+                    selector.add(new Option(
+                        `${producto.nombre} · Stock: ${producto.cantidad}`,
+                        String(producto.id)
+                    ));
+                });
+                if (!datos.productos.length) {
+                    selector.add(new Option('No hay productos registrados', ''));
+                }
+            } catch (error) {
+                mensaje(mensajeFactura, error.message, true);
+            }
+        }
+
+        campo('fact-producto').addEventListener('change', function () {
+            const producto = inventario.get(this.value);
+            if (producto && !campo('fact-precio').value) {
+                campo('fact-precio').value = producto.precio;
+            }
+        });
 
         function invalidarCotizacion() {
             cotizacionActual = false;
@@ -213,7 +245,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         campo('fact-agregar-item').addEventListener('click', function () {
-            const producto = campo('fact-producto-manual').value.trim() || campo('fact-producto').value.trim();
+            const productoManual = campo('fact-producto-manual').value.trim();
+            const productoId = productoManual ? '' : campo('fact-producto').value;
+            const productoSeleccionado = inventario.get(productoId);
+            const producto = productoManual || productoSeleccionado?.nombre || '';
             const cantidad = Number(campo('fact-cantidad').value);
             const precio = Number(campo('fact-precio').value);
             if (!producto || !Number.isInteger(cantidad) || cantidad < 1
@@ -221,7 +256,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 mensaje(mensajeFactura, 'Indica un artículo, cantidad entera y precio válidos.', true);
                 return;
             }
-            listaItems.push({ producto, cantidad, precio: redondear(precio) });
+            if (productoSeleccionado && cantidad > Number(productoSeleccionado.cantidad)) {
+                mensaje(mensajeFactura, `Solo hay ${productoSeleccionado.cantidad} unidades de ${producto}.`, true);
+                return;
+            }
+            listaItems.push({
+                producto,
+                ...(productoId ? { producto_id: Number(productoId) } : {}),
+                cantidad,
+                precio: redondear(precio)
+            });
             campo('fact-producto').value = '';
             campo('fact-producto-manual').value = '';
             campo('fact-cantidad').value = '';
@@ -310,6 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 mostrarItems();
                 actualizarRncComprobante();
                 actualizarTotales();
+                cargarProductos();
             }, 0);
         });
 

@@ -44,10 +44,26 @@ class Invoice(models.Model):
     impuesto = models.DecimalField(max_digits=12, decimal_places=2)
     total = models.DecimalField(max_digits=12, decimal_places=2)
     fecha = models.DateTimeField(auto_now_add=True)
+    cliente_rel = models.ForeignKey(
+        'Cliente',
+        related_name='facturas',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         db_table = 'invoices'
         ordering = ['-fecha', '-id']
+        indexes = [
+            models.Index(fields=['estado'], name='invoice_estado_idx'),
+            models.Index(fields=['fecha'], name='invoice_fecha_idx'),
+        ]
+        constraints = [
+            models.CheckConstraint(check=models.Q(subtotal__gte=0), name='invoice_subtotal_gte_0'),
+            models.CheckConstraint(check=models.Q(impuesto__gte=0), name='invoice_impuesto_gte_0'),
+            models.CheckConstraint(check=models.Q(total__gte=0), name='invoice_total_gte_0'),
+        ]
 
     @property
     def numero(self):
@@ -60,12 +76,144 @@ class Invoice(models.Model):
 class InvoiceItem(models.Model):
     factura = models.ForeignKey(Invoice, related_name='items', on_delete=models.CASCADE)
     producto = models.CharField(max_length=150)
+    producto_rel = models.ForeignKey(
+        'Producto',
+        related_name='lineas_factura',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     cantidad = models.PositiveIntegerField()
     precio_unitario = models.DecimalField(max_digits=12, decimal_places=2)
     importe = models.DecimalField(max_digits=12, decimal_places=2)
 
     class Meta:
         db_table = 'invoice_items'
+        constraints = [
+            models.CheckConstraint(check=models.Q(cantidad__gt=0), name='invoice_item_qty_gt_0'),
+            models.CheckConstraint(check=models.Q(precio_unitario__gte=0), name='invoice_item_price_gte_0'),
+            models.CheckConstraint(check=models.Q(importe__gte=0), name='invoice_item_importe_gte_0'),
+        ]
 
     def __str__(self):
         return f'{self.producto} x {self.cantidad}'
+
+
+class Cliente(models.Model):
+    nombre = models.CharField(max_length=150)
+    rnc = models.CharField(max_length=20, blank=True)
+    telefono = models.CharField(max_length=30, blank=True)
+    correo = models.EmailField(blank=True)
+    direccion = models.CharField(max_length=255, blank=True)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'clientes_operacionales'
+        ordering = ['nombre']
+
+    def __str__(self):
+        return self.nombre
+
+
+class Producto(models.Model):
+    ESTADOS = [
+        ('Disponible', 'Disponible'),
+        ('Bajo stock', 'Bajo stock'),
+        ('Agotado', 'Agotado'),
+    ]
+
+    nombre = models.CharField(max_length=150)
+    descripcion = models.TextField(blank=True)
+    categoria = models.CharField(max_length=100)
+    proveedor = models.CharField(max_length=150, blank=True)
+    precio = models.DecimalField(max_digits=12, decimal_places=2)
+    cantidad = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = 'productos_operacionales'
+        ordering = ['nombre']
+        constraints = [
+            models.CheckConstraint(check=models.Q(precio__gte=0), name='producto_price_gte_0'),
+            models.CheckConstraint(check=models.Q(cantidad__gte=0), name='producto_qty_gte_0'),
+        ]
+
+    @property
+    def estado(self):
+        if self.cantidad == 0:
+            return 'Agotado'
+        if self.cantidad < 10:
+            return 'Bajo stock'
+        return 'Disponible'
+
+    def __str__(self):
+        return self.nombre
+
+
+class MovimientoInventario(models.Model):
+    TIPOS = [
+        ('entrada', 'Entrada'),
+        ('salida', 'Salida'),
+        ('ajuste', 'Ajuste'),
+    ]
+
+    producto = models.ForeignKey(Producto, related_name='movimientos', on_delete=models.CASCADE)
+    tipo = models.CharField(max_length=10, choices=TIPOS)
+    cantidad = models.IntegerField()
+    motivo = models.CharField(max_length=255, blank=True)
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'movimientos_inventario'
+        ordering = ['-fecha', '-id']
+        constraints = [
+            models.CheckConstraint(check=models.Q(cantidad__gte=0), name='movimiento_qty_gte_0'),
+        ]
+
+
+class OrdenProduccion(models.Model):
+    ESTADOS = [
+        ('Pendiente', 'Pendiente'),
+        ('En proceso', 'En proceso'),
+        ('Terminado', 'Terminado'),
+        ('Completada', 'Completada'),
+        ('Anulada', 'Anulada'),
+    ]
+
+    responsable = models.CharField(max_length=150)
+    materia_prima = models.CharField(max_length=255)
+    estado = models.CharField(max_length=12, choices=ESTADOS, default='En proceso')
+    horas_estimadas = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    costo_estimado = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'ordenes_produccion'
+        ordering = ['-fecha', '-id']
+        indexes = [
+            models.Index(fields=['estado'], name='orden_estado_idx'),
+            models.Index(fields=['fecha'], name='orden_fecha_idx'),
+        ]
+        constraints = [
+            models.CheckConstraint(check=models.Q(horas_estimadas__gte=0), name='orden_horas_gte_0'),
+            models.CheckConstraint(check=models.Q(costo_estimado__gte=0), name='orden_cost_gte_0'),
+        ]
+
+    @property
+    def numero(self):
+        return f'OP-{self.pk:04d}'
+
+
+class DetalleOrdenProduccion(models.Model):
+    orden = models.ForeignKey(OrdenProduccion, related_name='items', on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, related_name='ordenes', on_delete=models.PROTECT)
+    cantidad = models.PositiveIntegerField()
+    costo_unitario = models.DecimalField(max_digits=12, decimal_places=2)
+    importe = models.DecimalField(max_digits=12, decimal_places=2)
+
+    class Meta:
+        db_table = 'detalles_orden_produccion'
+        constraints = [
+            models.CheckConstraint(check=models.Q(cantidad__gt=0), name='orden_item_qty_gt_0'),
+            models.CheckConstraint(check=models.Q(costo_unitario__gte=0), name='orden_item_cost_gte_0'),
+            models.CheckConstraint(check=models.Q(importe__gte=0), name='orden_item_importe_gte_0'),
+        ]

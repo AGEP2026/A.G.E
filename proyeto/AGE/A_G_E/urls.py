@@ -34,4 +34,9 @@ urlpatterns = [
     path('aempleado/', views.aempleado, name='aempleado'),
     path('aproducto/', views.aproducto, name='aproducto'),
     path('aorden/', views.aorden, name='agregar_orden'),
+    path('api/clientes/', views.clientes_api, name='clientes_api'),
+    path('api/productos/', views.productos_api, name='productos_api'),
+    path('api/productos/<int:producto_id>/movimientos/', views.movimientos_inventario_api, name='movimientos_inventario_api'),
+    path('api/ordenes/', views.ordenes_produccion_api, name='ordenes_produccion_api'),
+    path('api/ordenes/<int:orden_id>/', views.orden_produccion_api_detalle, name='orden_produccion_api_detalle'),
 ]

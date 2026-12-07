@@ -1,3 +1,12 @@
 from django.contrib import admin
+from .models import (
+    Cliente,
+    DetalleOrdenProduccion,
+    Invoice,
+    InvoiceItem,
+    MovimientoInventario,
+    OrdenProduccion,
+    Producto,
+)
 
-# Register your models here.
+admin.site.register([Cliente, Producto, MovimientoInventario, OrdenProduccion, DetalleOrdenProduccion, Invoice, InvoiceItem])

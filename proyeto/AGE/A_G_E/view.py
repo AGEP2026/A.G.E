@@ -7,11 +7,21 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.db import transaction
+from django.db.models import F, Sum
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from users.models import UserRole
 from django.contrib.auth import logout
-from .models import CompanyProfile, Invoice, InvoiceItem
+from .models import (
+    CompanyProfile,
+    Cliente,
+    DetalleOrdenProduccion,
+    Invoice,
+    InvoiceItem,
+    MovimientoInventario,
+    OrdenProduccion,
+    Producto,
+)
 
 def A_G_E(request):
     return render(request, 'A_G_E/index.html')
@@ -31,7 +41,18 @@ def recuperarCuenta(request):
 
 @login_required
 def dashboard(request):
-    return render(request, 'A_G_E/dashboard.html')
+    stock_disponible = Producto.objects.aggregate(
+        total=Sum('cantidad'),
+    )['total'] or 0
+    context = {
+        'nombre_usuario': request.user.username,
+        'clientes_activos': Cliente.objects.count(),
+        'stock_disponible': stock_disponible,
+        'ordenes_activas': OrdenProduccion.objects.filter(
+            estado__in=['Pendiente', 'En proceso'],
+        ).count(),
+    }
+    return render(request, 'A_G_E/dashboard.html', context)
 
 
 def configuracion(request):
@@ -247,7 +268,17 @@ def crear_factura_api(request):
                     or precio < 0 or not precio.is_finite() or precio > Decimal('9999999999.99')):
                 raise ValueError
             importe = (precio * cantidad).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-            items.append((nombre, cantidad, precio.quantize(Decimal('0.01')), importe))
+            producto_id = item.get('producto_id')
+            if producto_id is not None:
+                try:
+                    producto_rel = Producto.objects.filter(pk=int(producto_id)).first()
+                except (TypeError, ValueError):
+                    raise ValueError
+                if producto_rel is None or producto_rel.nombre != nombre:
+                    raise ValueError
+            else:
+                producto_rel = Producto.objects.filter(nombre__iexact=nombre).first()
+            items.append((nombre, cantidad, precio.quantize(Decimal('0.01')), importe, producto_rel))
             subtotal += importe
             if subtotal > Decimal('9999999999.99'):
                 raise ValueError
@@ -267,6 +298,19 @@ def crear_factura_api(request):
         return JsonResponse({'error': 'Selecciona un estado de pago válido.'}, status=400)
 
     with transaction.atomic():
+        for _nombre, cantidad, _precio, _importe, producto_rel in items:
+            if producto_rel and not Producto.objects.filter(
+                pk=producto_rel.pk,
+                cantidad__gte=cantidad,
+            ).update(cantidad=F('cantidad') - cantidad):
+                transaction.set_rollback(True)
+                return JsonResponse(
+                    {'error': f'No hay suficiente stock de {producto_rel.nombre}.'},
+                    status=400,
+                )
+        cliente_rel = Cliente.objects.filter(nombre__iexact=values['cliente']).first()
+        if cliente_rel is None and values['rnc']:
+            cliente_rel = Cliente.objects.filter(rnc=values['rnc']).first()
         factura = Invoice.objects.create(
             empresa_nombre=perfil.nombre,
             empresa_rnc=perfil.rnc,
@@ -274,6 +318,7 @@ def crear_factura_api(request):
             empresa_correo=perfil.correo,
             tipo=payload['tipo'],
             cliente=values['cliente'],
+            cliente_rel=cliente_rel,
             rnc=values['rnc'],
             direccion=values['direccion'],
             correo=values['correo'],
@@ -289,12 +334,21 @@ def crear_factura_api(request):
             InvoiceItem(
                 factura=factura,
                 producto=nombre,
+                producto_rel=producto_rel,
                 cantidad=cantidad,
                 precio_unitario=precio,
                 importe=importe,
             )
-            for nombre, cantidad, precio, importe in items
+            for nombre, cantidad, precio, importe, producto_rel in items
         ])
+        for _nombre, cantidad, _precio, _importe, producto_rel in items:
+            if producto_rel:
+                MovimientoInventario.objects.create(
+                    producto=producto_rel,
+                    tipo='salida',
+                    cantidad=cantidad,
+                    motivo=f'Factura {factura.numero}',
+                )
 
     factura = Invoice.objects.prefetch_related('items').get(pk=factura.pk)
     return JsonResponse({'factura': _invoice_json(factura)}, status=201)
@@ -360,3 +414,330 @@ def dashboard_view(request):
 def logout_view(request):
     logout(request)
     return redirect('login')
+
+
+def _json_payload(request):
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+        return payload if isinstance(payload, dict) else None
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+
+
+@require_http_methods(['GET', 'POST'])
+def clientes_api(request):
+    if request.method == 'GET':
+        return JsonResponse({'clientes': [
+            {
+                'id': cliente.pk,
+                'nombre': cliente.nombre,
+                'rnc': cliente.rnc,
+                'telefono': cliente.telefono,
+                'correo': cliente.correo,
+                'direccion': cliente.direccion,
+            }
+            for cliente in Cliente.objects.all()
+        ]})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos del cliente no tienen formato JSON válido.'}, status=400)
+    nombre = str(payload.get('nombre', '')).strip()
+    if not nombre or len(nombre) > 150:
+        return JsonResponse({'error': 'El nombre del cliente es obligatorio y no puede superar 150 caracteres.'}, status=400)
+    correo = str(payload.get('correo', '')).strip()
+    if correo:
+        try:
+            validate_email(correo)
+        except ValidationError:
+            return JsonResponse({'error': 'Introduce un correo válido para el cliente.'}, status=400)
+    cliente = Cliente.objects.create(
+        nombre=nombre,
+        rnc=str(payload.get('rnc', '')).strip()[:20],
+        telefono=str(payload.get('telefono', '')).strip()[:30],
+        correo=correo,
+        direccion=str(payload.get('direccion', '')).strip()[:255],
+    )
+    return JsonResponse({'cliente': {
+        'id': cliente.pk,
+        'nombre': cliente.nombre,
+        'rnc': cliente.rnc,
+        'telefono': cliente.telefono,
+        'correo': cliente.correo,
+        'direccion': cliente.direccion,
+    }}, status=201)
+
+
+@require_http_methods(['GET', 'POST'])
+def productos_api(request):
+    if request.method == 'GET':
+        return JsonResponse({'productos': [{
+            'id': producto.pk,
+            'nombre': producto.nombre,
+            'descripcion': producto.descripcion,
+            'categoria': producto.categoria,
+            'proveedor': producto.proveedor,
+            'precio': str(producto.precio),
+            'cantidad': producto.cantidad,
+            'estado': producto.estado,
+        } for producto in Producto.objects.all()]})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos del producto no tienen formato JSON válido.'}, status=400)
+    nombre = str(payload.get('nombre', '')).strip()
+    categoria = str(payload.get('categoria', '')).strip()
+    if not nombre or len(nombre) > 150 or not categoria or len(categoria) > 100:
+        return JsonResponse({'error': 'Completa el nombre y la categoría del producto.'}, status=400)
+    try:
+        precio = Decimal(str(payload.get('precio', '0')))
+        cantidad = int(payload.get('cantidad', 0))
+    except (InvalidOperation, TypeError, ValueError):
+        return JsonResponse({'error': 'El precio o la cantidad no son válidos.'}, status=400)
+    if not precio.is_finite() or precio < 0 or cantidad < 0:
+        return JsonResponse({'error': 'El precio y la cantidad deben ser valores positivos.'}, status=400)
+
+    producto = Producto.objects.create(
+        nombre=nombre,
+        descripcion=str(payload.get('descripcion', '')).strip(),
+        categoria=categoria,
+        proveedor=str(payload.get('proveedor', '')).strip()[:150],
+        precio=precio.quantize(Decimal('0.01')),
+        cantidad=cantidad,
+    )
+    if cantidad:
+        MovimientoInventario.objects.create(
+            producto=producto,
+            tipo='entrada',
+            cantidad=cantidad,
+            motivo='Stock inicial',
+        )
+    return JsonResponse({'producto': {
+        'id': producto.pk,
+        'nombre': producto.nombre,
+        'categoria': producto.categoria,
+        'precio': str(producto.precio),
+        'cantidad': producto.cantidad,
+        'estado': producto.estado,
+    }}, status=201)
+
+
+@require_POST
+def movimientos_inventario_api(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos del movimiento no tienen formato JSON válido.'}, status=400)
+    tipo = str(payload.get('tipo', '')).strip()
+    try:
+        cantidad = int(payload.get('cantidad', 0))
+    except (TypeError, ValueError):
+        return JsonResponse({'error': 'La cantidad del movimiento no es válida.'}, status=400)
+    if tipo not in {'entrada', 'salida', 'ajuste'} or cantidad < 0:
+        return JsonResponse({'error': 'Selecciona un tipo válido y una cantidad positiva.'}, status=400)
+    if tipo == 'entrada':
+        nuevo_stock = producto.cantidad + cantidad
+    elif tipo == 'salida':
+        nuevo_stock = producto.cantidad - cantidad
+        if nuevo_stock < 0:
+            return JsonResponse({'error': 'No hay suficiente stock para realizar la salida.'}, status=400)
+    else:
+        nuevo_stock = cantidad
+
+    with transaction.atomic():
+        producto.cantidad = nuevo_stock
+        producto.save(update_fields=['cantidad'])
+        movimiento = MovimientoInventario.objects.create(
+            producto=producto,
+            tipo=tipo,
+            cantidad=cantidad,
+            motivo=str(payload.get('motivo', '')).strip()[:255],
+        )
+    return JsonResponse({'producto': {
+        'id': producto.pk,
+        'cantidad': producto.cantidad,
+        'estado': producto.estado,
+    }, 'movimiento': {
+        'tipo': movimiento.tipo,
+        'cantidad': movimiento.cantidad,
+        'motivo': movimiento.motivo,
+    }})
+
+
+@require_http_methods(['GET', 'POST'])
+def ordenes_produccion_api(request):
+    if request.method == 'GET':
+        return JsonResponse({'ordenes': [
+            {
+                'id': orden.pk,
+                'numero': orden.numero,
+                'responsable': orden.responsable,
+                'materia_prima': orden.materia_prima,
+                'estado': orden.estado,
+                'horas_estimadas': str(orden.horas_estimadas),
+                'horasTotal': str(orden.horas_estimadas),
+                'costo_estimado': str(orden.costo_estimado),
+                'costoTotal': str(orden.costo_estimado),
+                'fecha': orden.fecha.date().isoformat(),
+                'items': [{
+                    'producto': item.producto.nombre,
+                    'producto_id': item.producto_id,
+                    'cantidad': item.cantidad,
+                    'materiaPrima': orden.materia_prima,
+                    'horas': str(orden.horas_estimadas),
+                    'costo_unitario': str(item.costo_unitario),
+                    'importe': str(item.importe),
+                    'total': str(item.importe),
+                } for item in orden.items.select_related('producto')],
+            }
+            for orden in OrdenProduccion.objects.prefetch_related('items__producto').all()
+        ]})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos de la orden no tienen formato JSON válido.'}, status=400)
+    responsable = str(payload.get('responsable', '')).strip()
+    materia = str(payload.get('materia_prima', '')).strip()
+    if not responsable or not materia or len(responsable) > 150 or len(materia) > 255:
+        return JsonResponse({'error': 'Completa responsable y materia prima (máximo 150 y 255 caracteres).'}, status=400)
+    items_payload = payload.get('items')
+    if not isinstance(items_payload, list) or not items_payload:
+        return JsonResponse({'error': 'Agrega al menos un producto a la orden.'}, status=400)
+
+    try:
+        horas = Decimal(str(payload.get('horas_estimadas', 0)))
+        if not horas.is_finite() or horas < 0 or horas > Decimal('999999.99'):
+            raise InvalidOperation
+        items = []
+        costo_total = Decimal('0.00')
+        for item in items_payload:
+            if not isinstance(item, dict):
+                raise ValueError
+            producto = Producto.objects.get(pk=int(item['producto_id']))
+            cantidad = int(item['cantidad'])
+            costo = Decimal(str(item['costo_unitario']))
+            if (cantidad < 1 or cantidad > 2147483647 or costo < 0 or not costo.is_finite()
+                    or costo > Decimal('9999999999.99')):
+                raise ValueError
+            importe = (costo * cantidad).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+            costo_total += importe
+            if costo_total > Decimal('9999999999.99'):
+                raise ValueError
+            items.append((producto, cantidad, costo.quantize(Decimal('0.01')), importe))
+    except (Producto.DoesNotExist, KeyError, InvalidOperation, TypeError, ValueError, OverflowError):
+        return JsonResponse({'error': 'Revisa los productos, cantidades y costos de la orden.'}, status=400)
+
+    estado = str(payload.get('estado', 'En proceso'))
+    if estado not in {'Pendiente', 'En proceso', 'Terminado', 'Completada', 'Anulada'}:
+        return JsonResponse({'error': 'El estado de la orden no es válido.'}, status=400)
+    with transaction.atomic():
+        orden = OrdenProduccion.objects.create(
+            responsable=responsable,
+            materia_prima=materia,
+            estado=estado,
+            horas_estimadas=horas,
+            costo_estimado=costo_total,
+        )
+        DetalleOrdenProduccion.objects.bulk_create([
+            DetalleOrdenProduccion(
+                orden=orden,
+                producto=producto,
+                cantidad=cantidad,
+                costo_unitario=costo,
+                importe=importe,
+            )
+            for producto, cantidad, costo, importe in items
+        ])
+        if estado in {'Terminado', 'Completada'}:
+            for producto, cantidad, _costo, _importe in items:
+                producto.cantidad += cantidad
+                producto.save(update_fields=['cantidad'])
+                MovimientoInventario.objects.create(
+                    producto=producto,
+                    tipo='entrada',
+                    cantidad=cantidad,
+                    motivo=f'Producción completada: {orden.numero}',
+                )
+
+    return JsonResponse({'orden': {
+        'id': orden.pk,
+        'numero': orden.numero,
+        'responsable': orden.responsable,
+        'materia_prima': orden.materia_prima,
+        'estado': orden.estado,
+        'horas_estimadas': str(orden.horas_estimadas),
+        'horasTotal': str(orden.horas_estimadas),
+        'costo_estimado': str(orden.costo_estimado),
+        'costoTotal': str(orden.costo_estimado),
+        'fecha': orden.fecha.date().isoformat(),
+        'items': [{
+            'producto': item.producto.nombre,
+            'producto_id': item.producto_id,
+            'cantidad': item.cantidad,
+            'materiaPrima': orden.materia_prima,
+            'horas': str(orden.horas_estimadas),
+            'costo_unitario': str(item.costo_unitario),
+            'importe': str(item.importe),
+            'total': str(item.importe),
+        } for item in orden.items.select_related('producto')],
+    }}, status=201)
+
+
+@require_http_methods(['PATCH', 'DELETE'])
+def orden_produccion_api_detalle(request, orden_id):
+    orden = get_object_or_404(
+        OrdenProduccion.objects.prefetch_related('items__producto'),
+        pk=orden_id,
+    )
+    if request.method == 'DELETE':
+        if orden.estado in {'Terminado', 'Completada'}:
+            return JsonResponse(
+                {'error': 'No se puede eliminar una orden completada porque su producción ya está en inventario.'},
+                status=409,
+            )
+        orden.delete()
+        return JsonResponse({'ok': True})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos de la orden no tienen formato JSON válido.'}, status=400)
+    estado = payload.get('estado')
+    if not isinstance(estado, str) or estado not in {'Pendiente', 'En proceso', 'Terminado', 'Completada', 'Anulada'}:
+        return JsonResponse({'error': 'El estado de la orden no es válido.'}, status=400)
+    if orden.estado in {'Terminado', 'Completada', 'Anulada'}:
+        return JsonResponse({'error': 'Una orden terminada o anulada no puede reabrirse ni cambiarse.'}, status=409)
+
+    with transaction.atomic():
+        orden.estado = estado
+        orden.save(update_fields=['estado'])
+        if estado in {'Terminado', 'Completada'}:
+            for item in orden.items.select_related('producto'):
+                producto = item.producto
+                producto.cantidad += item.cantidad
+                producto.save(update_fields=['cantidad'])
+                MovimientoInventario.objects.create(
+                    producto=producto,
+                    tipo='entrada',
+                    cantidad=item.cantidad,
+                    motivo=f'Producción completada: {orden.numero}',
+                )
+    return JsonResponse({'orden': {
+        'id': orden.pk,
+        'numero': orden.numero,
+        'responsable': orden.responsable,
+        'materia_prima': orden.materia_prima,
+        'estado': orden.estado,
+        'horas_estimadas': str(orden.horas_estimadas),
+        'horasTotal': str(orden.horas_estimadas),
+        'costo_estimado': str(orden.costo_estimado),
+        'costoTotal': str(orden.costo_estimado),
+        'fecha': orden.fecha.date().isoformat(),
+        'items': [{
+            'producto': item.producto.nombre,
+            'producto_id': item.producto_id,
+            'cantidad': item.cantidad,
+            'materiaPrima': orden.materia_prima,
+            'horas': str(orden.horas_estimadas),
+            'total': str(item.importe),
+        } for item in orden.items.select_related('producto')],
+    }})

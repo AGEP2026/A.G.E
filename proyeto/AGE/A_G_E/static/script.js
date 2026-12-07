@@ -6,7 +6,6 @@
 document.addEventListener('DOMContentLoaded', function () {
 	const loginForm = document.getElementById('login-form');
 	const registerForm = document.getElementById('register-form');
-	const usuarioDashboard = document.getElementById('usuario-dashboard');
 	const historialBody = document.getElementById('historial-body');
 
 	if (loginForm) {
@@ -33,12 +32,6 @@ document.addEventListener('DOMContentLoaded', function () {
 // ESTOS SON LOS SCRIPTS PARA EL FORMULARIO DE RECUPERACION DE CONTRASEÑA, SIMULAN EL ENVIO DE UN CODIGO AL CORREO DEL USUARIO Y MUESTRAN MENSAJES DE ESTADO
 	
 
-	if (usuarioDashboard) {
-		const usuarioGuardado = localStorage.getItem('usuario');
-		if (usuarioGuardado) {
-			usuarioDashboard.textContent = usuarioGuardado;
-		}
-	}
 // ESTOS SON LOS SCRIPTS PARA FILTRAR LAS TABLAS DE HISTORIAL DE FACTURAS Y ORDENES DE PRODUCCION
 	if (historialBody) {
 		const searchInput = document.getElementById('buscar-factura');
@@ -588,6 +581,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // --------------------------------------------- FACTURACION ---------------------------------------------------------------------
 // --------------------------------------------- ORDENES DE PRODUCCION ----------------------------------------------------------
 document.addEventListener('DOMContentLoaded', function () {
+    if (document.querySelector('[data-production-api="true"]')) return;
     const ORDENES_KEY = 'ordenesProduccionAGE';
     const historial = document.getElementById('historial-produccion-body');
     const productos = [];
