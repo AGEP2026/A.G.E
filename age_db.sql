@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 03-12-2026 a las 05:58:37
--- Versión del servidor: 10.11.16-MariaDB
--- Versión de PHP: 8.5.12
+-- Tiempo de generación: 07-12-2026 a las 05:56:11
+-- Versión del servidor: 10.4.32-MariaDB
+-- Versión de PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -105,7 +105,31 @@ INSERT INTO `auth_permission` (`id`, `name`, `content_type_id`, `codename`) VALU
 (41, 'Can add invoice item', 11, 'add_invoiceitem'),
 (42, 'Can change invoice item', 11, 'change_invoiceitem'),
 (43, 'Can delete invoice item', 11, 'delete_invoiceitem'),
-(44, 'Can view invoice item', 11, 'view_invoiceitem');
+(44, 'Can view invoice item', 11, 'view_invoiceitem'),
+(45, 'Can add cliente', 12, 'add_cliente'),
+(46, 'Can change cliente', 12, 'change_cliente'),
+(47, 'Can delete cliente', 12, 'delete_cliente'),
+(48, 'Can view cliente', 12, 'view_cliente'),
+(49, 'Can add orden produccion', 13, 'add_ordenproduccion'),
+(50, 'Can change orden produccion', 13, 'change_ordenproduccion'),
+(51, 'Can delete orden produccion', 13, 'delete_ordenproduccion'),
+(52, 'Can view orden produccion', 13, 'view_ordenproduccion'),
+(53, 'Can add movimiento inventario', 14, 'add_movimientoinventario'),
+(54, 'Can change movimiento inventario', 14, 'change_movimientoinventario'),
+(55, 'Can delete movimiento inventario', 14, 'delete_movimientoinventario'),
+(56, 'Can view movimiento inventario', 14, 'view_movimientoinventario'),
+(57, 'Can add detalle orden produccion', 15, 'add_detalleordenproduccion'),
+(58, 'Can change detalle orden produccion', 15, 'change_detalleordenproduccion'),
+(59, 'Can delete detalle orden produccion', 15, 'delete_detalleordenproduccion'),
+(60, 'Can view detalle orden produccion', 15, 'view_detalleordenproduccion'),
+(61, 'Can add producto', 16, 'add_producto'),
+(62, 'Can change producto', 16, 'change_producto'),
+(63, 'Can delete producto', 16, 'delete_producto'),
+(64, 'Can view producto', 16, 'view_producto'),
+(65, 'Can add codigo recuperacion', 17, 'add_codigorecuperacion'),
+(66, 'Can change codigo recuperacion', 17, 'change_codigorecuperacion'),
+(67, 'Can delete codigo recuperacion', 17, 'delete_codigorecuperacion'),
+(68, 'Can view codigo recuperacion', 17, 'view_codigorecuperacion');
 
 -- --------------------------------------------------------
 
@@ -131,6 +155,38 @@ INSERT INTO `categorias` (`id`, `nombre`, `descripcion`, `estado`, `creado_en`) 
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `clientes`
+--
+
+CREATE TABLE `clientes` (
+  `id` bigint(20) NOT NULL,
+  `nombre` varchar(150) NOT NULL,
+  `rnc` varchar(20) NOT NULL,
+  `telefono` varchar(30) NOT NULL,
+  `correo` varchar(254) NOT NULL,
+  `direccion` varchar(255) NOT NULL,
+  `creado` datetime(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `clientes_operacionales`
+--
+
+CREATE TABLE `clientes_operacionales` (
+  `id` bigint(20) NOT NULL,
+  `nombre` varchar(150) NOT NULL,
+  `rnc` varchar(20) NOT NULL,
+  `telefono` varchar(30) NOT NULL,
+  `correo` varchar(254) NOT NULL,
+  `direccion` varchar(255) NOT NULL,
+  `creado` datetime(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `company_profile`
 --
 
@@ -150,6 +206,21 @@ CREATE TABLE `company_profile` (
 
 INSERT INTO `company_profile` (`id`, `nombre`, `rnc`, `telefono`, `correo`, `direccion`, `actualizado`) VALUES
 (1, 'ASEO', '40239576586', '+18294308085', 'nathanmerk200@gmail.com', 'Calle Principal Reparto Peralta', '2026-11-10 20:23:32.593826');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `detalles_orden_produccion`
+--
+
+CREATE TABLE `detalles_orden_produccion` (
+  `id` bigint(20) NOT NULL,
+  `cantidad` int(10) UNSIGNED NOT NULL CHECK (`cantidad` >= 0),
+  `costo_unitario` decimal(12,2) NOT NULL,
+  `importe` decimal(12,2) NOT NULL,
+  `orden_id` bigint(20) NOT NULL,
+  `producto_id` bigint(20) NOT NULL
+) ;
 
 -- --------------------------------------------------------
 
@@ -185,14 +256,20 @@ CREATE TABLE `django_content_type` (
 --
 
 INSERT INTO `django_content_type` (`id`, `app_label`, `model`) VALUES
+(12, 'A_G_E', 'cliente'),
 (9, 'A_G_E', 'companyprofile'),
+(15, 'A_G_E', 'detalleordenproduccion'),
 (10, 'A_G_E', 'invoice'),
 (11, 'A_G_E', 'invoiceitem'),
+(14, 'A_G_E', 'movimientoinventario'),
+(13, 'A_G_E', 'ordenproduccion'),
+(16, 'A_G_E', 'producto'),
 (4, 'admin', 'logentry'),
 (6, 'auth', 'group'),
 (5, 'auth', 'permission'),
 (7, 'contenttypes', 'contenttype'),
 (8, 'sessions', 'session'),
+(17, 'users', 'codigorecuperacion'),
 (1, 'users', 'role'),
 (2, 'users', 'user'),
 (3, 'users', 'userrole');
@@ -235,7 +312,11 @@ INSERT INTO `django_migrations` (`id`, `app`, `name`, `applied`) VALUES
 (18, 'admin', '0003_logentry_add_action_flag_choices', '2026-11-10 20:07:05.388557'),
 (19, 'sessions', '0001_initial', '2026-11-10 20:07:05.415456'),
 (20, 'users', '0002_alter_user_password', '2026-11-10 20:07:05.427065'),
-(21, 'A_G_E', '0001_initial', '2026-11-10 20:17:54.767517');
+(21, 'A_G_E', '0001_initial', '2026-11-10 20:17:54.767517'),
+(22, 'A_G_E', '0002_clientes_productos_produccion', '2026-12-07 04:20:10.674362'),
+(23, 'users', '0003_codigorecuperacion', '2026-12-07 04:20:10.776927'),
+(24, 'A_G_E', '0003_relaciones_operativas', '2026-12-07 04:20:53.220077'),
+(25, 'A_G_E', '0004_database_integrity', '2026-12-07 04:28:03.474276');
 
 -- --------------------------------------------------------
 
@@ -254,6 +335,7 @@ CREATE TABLE `django_session` (
 --
 
 INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALUES
+('bfxq4n0ak4z688zi1p7dm5fjangvwsep', '.eJxVjMsOgjAQAP9lz6bp0nZBjt75hmYfIKgpCY-T8d8NCQe9zkzmDZn3bcz72i95MmgB4fLLhPXZl0PYg8t9djqXbZnEHYk77eq62frX7Wz_BiOvI7QgSIEDImIlpkiCQj5ZZJJrE4wlsNYaLA6NJi_sY-0pIVPSxg9VgM8X3DA3nQ:1xaQ82:b8oq1m-cKuBNZHp32z5ufmkEiVtJSdhuH3vEFvvjEzQ', '2026-12-21 04:15:06.285849'),
 ('snr2q05l8vg4pxjlf0nbuo3aca9voza7', '.eJxVjMsOwiAQAP9lz4bwWCj06N1vILBspWpoUtqT8d9Nkx70OjOZN8S0bzXundc4FxhBweWX5URPbocoj9Tui6ClbeucxZGI03ZxWwq_rmf7N6ipVxiBLMrBIiOpgkYG7xINbL13lo2UmRUjofa-WKZJm6ADkgo6KKNc1hN8vsMPNus:1xQsmt:dCtcNJf6rmCTHdWvB-IKIMWp4_a9fD01SY3kpfo0Shg', '2026-11-24 20:49:51.980082'),
 ('u2iwlak95zcxxihjtl7mmq6586b4lgje', '.eJxVjL0OgkAQBt9la3NZuB9ZSnuegdzdfghqIOGgMr67IaHQdmYyb-rjvo39XrD2k1JLFV1-WYr5ifkQ-ojzfTF5mbd1SuZIzGmL6RbF63a2f4MxlpFashZVYi9NdsjaQEI9gJ1AGRzEIzWOxSXxVwRvbc2oeQhBIXZQTvT5At0yN7U:1xYnSW:UjU-MvQCrRK16C25t_KdOjJ56w1SEbM0aGFgBaXU2Lo', '2026-12-16 16:45:32.427938'),
 ('wjvkzvltam86sk1gkszuo1ydodyibc00', '.eJxVjL0OgkAQBt9la3NZuB9ZSnuegdzdfghqIOGgMr67IaHQdmYyb-rjvo39XrD2k1JLFV1-WYr5ifkQ-ojzfTF5mbd1SuZIzGmL6RbF63a2f4MxlpFashZVYi9NdsjaQEI9gJ1AGRzEIzWOxSXxVwRvbc2oeQhBIXZQTvT5At0yN7U:1xSnXR:CxDhPR9Wfsa7LjvfR81Bf0O-UUOdhjTDtaB8iafJ6aM', '2026-11-30 03:37:49.920566');
@@ -282,8 +364,16 @@ CREATE TABLE `invoices` (
   `subtotal` decimal(12,2) NOT NULL,
   `impuesto` decimal(12,2) NOT NULL,
   `total` decimal(12,2) NOT NULL,
-  `fecha` datetime(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `fecha` datetime(6) NOT NULL,
+  `cliente_rel_id` bigint(20) DEFAULT NULL
+) ;
+
+--
+-- Volcado de datos para la tabla `invoices`
+--
+
+INSERT INTO `invoices` (`id`, `empresa_nombre`, `empresa_rnc`, `empresa_direccion`, `empresa_correo`, `tipo`, `cliente`, `rnc`, `direccion`, `correo`, `comprobante_fiscal`, `metodo_pago`, `estado`, `tasa_impuesto`, `subtotal`, `impuesto`, `total`, `fecha`, `cliente_rel_id`) VALUES
+(4, 'ASEO', '40239576586', 'Calle Principal Reparto Peralta', 'nathanmerk200@gmail.com', 'normal', 'Nathan', '', 'Mi casa', 'nathanmerk200@gmail.com', '40239576586', 'tarjeta', 'Pagada', 18.00, 80.00, 14.40, 94.40, '2026-12-07 04:25:43.960324', NULL);
 
 -- --------------------------------------------------------
 
@@ -297,8 +387,47 @@ CREATE TABLE `invoice_items` (
   `cantidad` int(10) UNSIGNED NOT NULL CHECK (`cantidad` >= 0),
   `precio_unitario` decimal(12,2) NOT NULL,
   `importe` decimal(12,2) NOT NULL,
-  `factura_id` bigint(20) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `factura_id` bigint(20) NOT NULL,
+  `producto_rel_id` bigint(20) DEFAULT NULL
+) ;
+
+--
+-- Volcado de datos para la tabla `invoice_items`
+--
+
+INSERT INTO `invoice_items` (`id`, `producto`, `cantidad`, `precio_unitario`, `importe`, `factura_id`, `producto_rel_id`) VALUES
+(4, 'Algo', 4, 20.00, 80.00, 4, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `movimientos_inventario`
+--
+
+CREATE TABLE `movimientos_inventario` (
+  `id` bigint(20) NOT NULL,
+  `tipo` varchar(10) NOT NULL,
+  `cantidad` int(11) NOT NULL,
+  `motivo` varchar(255) NOT NULL,
+  `fecha` datetime(6) NOT NULL,
+  `producto_id` bigint(20) NOT NULL
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `ordenes_produccion`
+--
+
+CREATE TABLE `ordenes_produccion` (
+  `id` bigint(20) NOT NULL,
+  `responsable` varchar(150) NOT NULL,
+  `materia_prima` varchar(255) NOT NULL,
+  `estado` varchar(12) NOT NULL,
+  `horas_estimadas` decimal(8,2) NOT NULL,
+  `costo_estimado` decimal(12,2) NOT NULL,
+  `fecha` datetime(6) NOT NULL
+) ;
 
 -- --------------------------------------------------------
 
@@ -324,6 +453,22 @@ CREATE TABLE `productos` (
 
 INSERT INTO `productos` (`id`, `codigo`, `nombre`, `categoria_id`, `stock`, `precio`, `proveedor_id`, `estado`, `creado_en`) VALUES
 (1, 'PRD-001', 'Producto de prueba', 1, 10, 250.00, 1, 'activo', '2026-12-02 17:15:44');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `productos_operacionales`
+--
+
+CREATE TABLE `productos_operacionales` (
+  `id` bigint(20) NOT NULL,
+  `nombre` varchar(150) NOT NULL,
+  `descripcion` longtext NOT NULL,
+  `categoria` varchar(100) NOT NULL,
+  `proveedor` varchar(150) NOT NULL,
+  `precio` decimal(12,2) NOT NULL,
+  `cantidad` int(10) UNSIGNED NOT NULL CHECK (`cantidad` >= 0)
+) ;
 
 -- --------------------------------------------------------
 
@@ -394,8 +539,23 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`last_login`, `is_superuser`, `first_name`, `last_name`, `email`, `is_staff`, `is_active`, `date_joined`, `user_id`, `username`, `password`) VALUES
-('2026-12-02 16:45:32.423981', 0, '', '', 'nathanmerk200@gmail.com', 0, 1, '2026-11-10 20:49:49.900696', 1, 'TATAN', 'pbkdf2_sha256$1500000$HZDyiJjUVxwRGkaMJ1MluE$wewLlw5ECodNjvw13oIc0chdj2Qp/qrVYNT5rgjstTA='),
+('2026-12-07 04:15:06.283050', 0, '', '', 'nathanmerk200@gmail.com', 0, 1, '2026-11-10 20:49:49.900696', 1, 'TATAN', 'pbkdf2_sha256$600000$em2OmP2R5aohv3d72lB75c$cUWdKneMRuN5an6JcFaatoMOECVE9cIzSq3Pn6ifhII='),
 (NULL, 1, '', '', 'ageproyect@gmail.com', 1, 1, '2026-11-10 21:14:13.881041', 2, 'admin', 'pbkdf2_sha256$600000$R123GFgIEwmEome7IsBev4$T/yJHt7cSu0X+huW6KCnXXyTzSThjDtGkOhODdoGOLY=');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `users_codigorecuperacion`
+--
+
+CREATE TABLE `users_codigorecuperacion` (
+  `id` bigint(20) NOT NULL,
+  `codigo_hash` varchar(128) NOT NULL,
+  `fecha_creacion` datetime(6) NOT NULL,
+  `fecha_expiracion` datetime(6) NOT NULL,
+  `utilizado` tinyint(1) NOT NULL,
+  `usuario_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
 -- --------------------------------------------------------
 
@@ -467,10 +627,30 @@ ALTER TABLE `categorias`
   ADD UNIQUE KEY `uq_categorias_nombre` (`nombre`);
 
 --
+-- Indices de la tabla `clientes`
+--
+ALTER TABLE `clientes`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indices de la tabla `clientes_operacionales`
+--
+ALTER TABLE `clientes_operacionales`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indices de la tabla `company_profile`
 --
 ALTER TABLE `company_profile`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indices de la tabla `detalles_orden_produccion`
+--
+ALTER TABLE `detalles_orden_produccion`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `detalles_orden_produ_orden_id_78beb373_fk_ordenes_p` (`orden_id`),
+  ADD KEY `detalles_orden_produ_producto_id_eeb5186d_fk_productos` (`producto_id`);
 
 --
 -- Indices de la tabla `django_admin_log`
@@ -504,14 +684,33 @@ ALTER TABLE `django_session`
 -- Indices de la tabla `invoices`
 --
 ALTER TABLE `invoices`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `invoices_cliente_rel_id_6bf83be3_fk_clientes_operacionales_id` (`cliente_rel_id`),
+  ADD KEY `invoice_estado_idx` (`estado`),
+  ADD KEY `invoice_fecha_idx` (`fecha`);
 
 --
 -- Indices de la tabla `invoice_items`
 --
 ALTER TABLE `invoice_items`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `invoice_items_factura_id_e5f39a9f_fk_invoices_id` (`factura_id`);
+  ADD KEY `invoice_items_factura_id_e5f39a9f_fk_invoices_id` (`factura_id`),
+  ADD KEY `invoice_items_producto_rel_id_3eedbdd1_fk_productos` (`producto_rel_id`);
+
+--
+-- Indices de la tabla `movimientos_inventario`
+--
+ALTER TABLE `movimientos_inventario`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `movimientos_inventar_producto_id_07c8fa25_fk_productos` (`producto_id`);
+
+--
+-- Indices de la tabla `ordenes_produccion`
+--
+ALTER TABLE `ordenes_produccion`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `orden_estado_idx` (`estado`),
+  ADD KEY `orden_fecha_idx` (`fecha`);
 
 --
 -- Indices de la tabla `productos`
@@ -521,6 +720,12 @@ ALTER TABLE `productos`
   ADD UNIQUE KEY `uq_productos_codigo` (`codigo`),
   ADD KEY `idx_productos_categoria` (`categoria_id`),
   ADD KEY `idx_productos_proveedor` (`proveedor_id`);
+
+--
+-- Indices de la tabla `productos_operacionales`
+--
+ALTER TABLE `productos_operacionales`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indices de la tabla `proveedores`
@@ -540,6 +745,13 @@ ALTER TABLE `roles`
 ALTER TABLE `users`
   ADD PRIMARY KEY (`user_id`),
   ADD UNIQUE KEY `username` (`username`);
+
+--
+-- Indices de la tabla `users_codigorecuperacion`
+--
+ALTER TABLE `users_codigorecuperacion`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `users_codigorecuperacion_usuario_id_5a713c90_fk_users_user_id` (`usuario_id`);
 
 --
 -- Indices de la tabla `users_groups`
@@ -585,7 +797,7 @@ ALTER TABLE `auth_group_permissions`
 -- AUTO_INCREMENT de la tabla `auth_permission`
 --
 ALTER TABLE `auth_permission`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
 -- AUTO_INCREMENT de la tabla `categorias`
@@ -594,10 +806,28 @@ ALTER TABLE `categorias`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
+-- AUTO_INCREMENT de la tabla `clientes`
+--
+ALTER TABLE `clientes`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT de la tabla `clientes_operacionales`
+--
+ALTER TABLE `clientes_operacionales`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT de la tabla `company_profile`
 --
 ALTER TABLE `company_profile`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT de la tabla `detalles_orden_produccion`
+--
+ALTER TABLE `detalles_orden_produccion`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `django_admin_log`
@@ -609,31 +839,49 @@ ALTER TABLE `django_admin_log`
 -- AUTO_INCREMENT de la tabla `django_content_type`
 --
 ALTER TABLE `django_content_type`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT de la tabla `django_migrations`
 --
 ALTER TABLE `django_migrations`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT de la tabla `invoices`
 --
 ALTER TABLE `invoices`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `invoice_items`
 --
 ALTER TABLE `invoice_items`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT de la tabla `movimientos_inventario`
+--
+ALTER TABLE `movimientos_inventario`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT de la tabla `ordenes_produccion`
+--
+ALTER TABLE `ordenes_produccion`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `productos`
 --
 ALTER TABLE `productos`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT de la tabla `productos_operacionales`
+--
+ALTER TABLE `productos_operacionales`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `proveedores`
@@ -646,6 +894,12 @@ ALTER TABLE `proveedores`
 --
 ALTER TABLE `users`
   MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `users_codigorecuperacion`
+--
+ALTER TABLE `users_codigorecuperacion`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `users_groups`
@@ -683,6 +937,13 @@ ALTER TABLE `auth_permission`
   ADD CONSTRAINT `auth_permission_content_type_id_2f476e4b_fk_django_co` FOREIGN KEY (`content_type_id`) REFERENCES `django_content_type` (`id`);
 
 --
+-- Filtros para la tabla `detalles_orden_produccion`
+--
+ALTER TABLE `detalles_orden_produccion`
+  ADD CONSTRAINT `detalles_orden_produ_orden_id_78beb373_fk_ordenes_p` FOREIGN KEY (`orden_id`) REFERENCES `ordenes_produccion` (`id`),
+  ADD CONSTRAINT `detalles_orden_produ_producto_id_eeb5186d_fk_productos` FOREIGN KEY (`producto_id`) REFERENCES `productos_operacionales` (`id`);
+
+--
 -- Filtros para la tabla `django_admin_log`
 --
 ALTER TABLE `django_admin_log`
@@ -690,10 +951,23 @@ ALTER TABLE `django_admin_log`
   ADD CONSTRAINT `django_admin_log_user_id_c564eba6_fk_users_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`);
 
 --
+-- Filtros para la tabla `invoices`
+--
+ALTER TABLE `invoices`
+  ADD CONSTRAINT `invoices_cliente_rel_id_6bf83be3_fk_clientes_operacionales_id` FOREIGN KEY (`cliente_rel_id`) REFERENCES `clientes_operacionales` (`id`);
+
+--
 -- Filtros para la tabla `invoice_items`
 --
 ALTER TABLE `invoice_items`
-  ADD CONSTRAINT `invoice_items_factura_id_e5f39a9f_fk_invoices_id` FOREIGN KEY (`factura_id`) REFERENCES `invoices` (`id`);
+  ADD CONSTRAINT `invoice_items_factura_id_e5f39a9f_fk_invoices_id` FOREIGN KEY (`factura_id`) REFERENCES `invoices` (`id`),
+  ADD CONSTRAINT `invoice_items_producto_rel_id_3eedbdd1_fk_productos` FOREIGN KEY (`producto_rel_id`) REFERENCES `productos_operacionales` (`id`);
+
+--
+-- Filtros para la tabla `movimientos_inventario`
+--
+ALTER TABLE `movimientos_inventario`
+  ADD CONSTRAINT `movimientos_inventar_producto_id_07c8fa25_fk_productos` FOREIGN KEY (`producto_id`) REFERENCES `productos_operacionales` (`id`);
 
 --
 -- Filtros para la tabla `productos`
@@ -701,6 +975,12 @@ ALTER TABLE `invoice_items`
 ALTER TABLE `productos`
   ADD CONSTRAINT `fk_productos_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_productos_proveedor` FOREIGN KEY (`proveedor_id`) REFERENCES `proveedores` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+--
+-- Filtros para la tabla `users_codigorecuperacion`
+--
+ALTER TABLE `users_codigorecuperacion`
+  ADD CONSTRAINT `users_codigorecuperacion_usuario_id_5a713c90_fk_users_user_id` FOREIGN KEY (`usuario_id`) REFERENCES `users` (`user_id`);
 
 --
 -- Filtros para la tabla `users_groups`
