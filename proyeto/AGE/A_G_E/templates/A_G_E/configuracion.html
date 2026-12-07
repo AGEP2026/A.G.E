@@ -36,23 +36,68 @@
             </nav>
         </div>
     </aside>
-    <button type="button" id="toggleBtn2" aria-controls="nav-Config" aria-expanded="false">
-        <i class="fa-solid fa-bars menuoculto2" style="background: transparent; color:var(--colorseleccion);"></i>
-    </button>
-    <div class="nav-Config" id="nav-Config">
-        <ul>
-            <li><a href="{% url 'perfilEmpresa' %}">Perfil de la empresa</a></li>
-            <li><a href="{% url 'usuarios' %}">Usuarios</a></li>
-            <li><a href="{% url 'preferencias' %}">Preferencias</a></li>
-            <li><a href="{% url 'impuestos' %}">Impuestos</a></li>
-            <li><a href="{% url 'respaldos' %}">Respaldos</a></li>
-            <li><a href="{% url 'seguridad' %}">Seguridad</a></li>
-            <li><a href="{% url 'acercade' %}">Acerca de AGE</a></li>
-        </ul>
+    <section class="config-principal">
+        <h1>Configuración y Preferencias A.G.E</h1>
+        <p>Administra las opciones principales de tu empresa y de la plataforma.</p>
+    </section>
+    <div class="targetas config-grid">
+        <a href="{% url 'perfilEmpresa' %}" class="targe config-card">
+            <div class="targ-header">
+                <i class="fa-solid fa-building"></i>
+                <h2 class="tittarge">Perfil de la empresa</h2>
+            </div>
+            <p class="target">Actualiza la información y los datos de tu empresa.</p>
+            <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a href="{% url 'usuarios' %}" class="targe config-card">
+            <div class="targ-header">
+                <i class="fa-solid fa-users"></i>
+                <h2 class="tittarge">Usuarios</h2>
+            </div>
+            <p class="target">Administra las cuentas y el acceso de los usuarios.</p>
+            <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a href="{% url 'preferencias' %}" class="targe config-card">
+            <div class="targ-header">
+                <i class="fa-solid fa-sliders"></i>
+                <h2 class="tittarge">Preferencias</h2>
+            </div>
+            <p class="target">Personaliza las preferencias de uso de la plataforma.</p>
+            <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a href="{% url 'impuestos' %}" class="targe config-card">
+            <div class="targ-header">
+                <i class="fa-solid fa-receipt"></i>
+                <h2 class="tittarge">Impuestos</h2>
+            </div>
+            <p class="target">Configura los impuestos aplicados a tus operaciones.</p>
+            <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a href="{% url 'respaldos' %}" class="targe config-card">
+            <div class="targ-header">
+                <i class="fa-solid fa-database"></i>
+                <h2 class="tittarge">Respaldos</h2>
+            </div>
+            <p class="target">Consulta y administra las copias de seguridad.</p>
+            <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a href="{% url 'seguridad' %}" class="targe config-card">
+            <div class="targ-header">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2 class="tittarge">Seguridad</h2>
+            </div>
+            <p class="target">Revisa las opciones de seguridad de tu cuenta.</p>
+            <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a href="{% url 'acercade' %}" class="targe config-card">
+            <div class="targ-header">
+                <i class="fa-solid fa-circle-info"></i>
+                <h2 class="tittarge">Acerca de A.G.E.</h2>
+            </div>
+            <p class="target">Conoce más sobre la aplicación y su versión.</p>
+            <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
     </div>
-        <section class="config-principal">
-            <h1>Configuración y Preferencias A.G.E</h1>
-         </section>
 </div>
 </body>
 </html>

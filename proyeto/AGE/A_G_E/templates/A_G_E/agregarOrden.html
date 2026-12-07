@@ -37,14 +37,30 @@
         </div>
     </aside>
 
-    <main class="formulario">
-        <section class="agregarfactura">
-            <div class="opcionesF">
+    <main class="formulario operational-form-page" data-production-api="true"
+          data-products-url="{% url 'productos_api' %}"
+          data-create-url="{% url 'ordenes_produccion_api' %}">
+        <section class="agregarfactura operational-form-card">
+            <header class="operational-form-header">
+                <div>
+                    <span class="operational-form-kicker"><i class="fa-solid fa-gears"></i> Documento de producción</span>
+                    <h2>Información de la orden</h2>
+                </div>
+                <a href="{% url 'produccion' %}" class="operational-back-link">
+                    <i class="fa-solid fa-arrow-left"></i> Volver
+                </a>
+            </header>
+            <div class="operational-form-layout">
+            <div class="operational-main-column">
+            <h3 class="operational-section-title">Datos de producción</h3>
+            <div class="opcionesF operational-fields">
                 <label for="orden-responsable">Responsable *</label>
-                <input type="text" id="orden-responsable" required placeholder="Área o persona responsable">
+                <input type="text" id="orden-responsable" required maxlength="150" placeholder="Área o persona responsable">
 
                 <label for="orden-producto">Producto *</label>
-                <input type="text" id="orden-producto" placeholder="Nombre del producto">
+                <select id="orden-producto" required>
+                    <option value="">Cargando productos...</option>
+                </select>
 
                 <label for="orden-materia-prima">Materia prima *</label>
                 <input type="text" id="orden-materia-prima" maxlength="255" required
@@ -86,22 +102,25 @@
                 </div>
             </div>
 
-            <div class="factura-preview" id="orden-preview">
-                La orden aparecerá aquí después de crearla.
-            </div>
-
             <div class="btn-aniado crearfactura-btn">
                 <a href="#" id="orden-generar"><input type="button" value="Generar Orden" style="width: 120px;"></a>
                 <a href="#" id="orden-limpiar"><input type="button" value="Limpiar" style="width: 120px;"></a>
             </div>
-
-            <div class="btn-aniado">
-                <a href="#" id="orden-pdf"><input type="button" value="Generar PDF"></a>
             </div>
 
-            <a href="{% url 'produccion' %}" id="regresar-produccion">Volver a producción</a>
+            <aside class="operational-side-column">
+                <h3 class="previewF">Vista previa</h3>
+                <div class="factura-preview operational-preview" id="orden-preview">
+                    La orden aparecerá aquí después de crearla.
+                </div>
+                <div class="btn-aniado operational-preview-actions">
+                    <a href="#" id="orden-pdf"><input type="button" value="Generar PDF"></a>
+                </div>
+            </aside>
+            </div>
         </section>
     </main>
 </div>
+<script src="{% static 'produccion.js' %}" defer></script>
 </body>
 </html>

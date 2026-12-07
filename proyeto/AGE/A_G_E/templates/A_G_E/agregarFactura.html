@@ -36,34 +36,48 @@
             </nav>
         </div>
      </aside>
-     <div class="formulario" data-persisted-invoices="true"
+     <main class="formulario operational-form-page" data-persisted-invoices="true"
           data-create-url="{% url 'crear_factura_api' %}"
-          data-list-url="{% url 'facturas_api' %}">
-        <div class="agregarfactura">
-            <form id="form-factura">
+          data-list-url="{% url 'facturas_api' %}"
+          data-products-url="{% url 'productos_api' %}">
+        <section class="agregarfactura operational-form-card">
+            <form id="form-factura" class="operational-document-form">
             {% csrf_token %}
+            <header class="operational-form-header">
+                <div>
+                    <span class="operational-form-kicker"><i class="fa-solid fa-file-invoice"></i> Documento comercial</span>
+                    <h2>Información de la factura</h2>
+                </div>
+                <a href="{% url 'facturacion' %}" class="operational-back-link">
+                    <i class="fa-solid fa-arrow-left"></i> Volver
+                </a>
+            </header>
+            <div class="operational-form-layout">
+            <div class="operational-main-column">
             <h2>Datos de la empresa</h2>
             {% if perfil_empresa %}
-                <div id="datos-empresa-factura" data-rnc="{{ perfil_empresa.rnc }}">
+                <div id="datos-empresa-factura" class="operational-info-panel" data-rnc="{{ perfil_empresa.rnc }}">
                     <p><strong>{{ perfil_empresa.nombre }}</strong></p>
                     <p>RNC: {{ perfil_empresa.rnc }}</p>
                     <p>{{ perfil_empresa.direccion }}</p>
                     <p>{{ perfil_empresa.correo }}</p>
                 </div>
             {% else %}
-                <div id="datos-empresa-factura">
+                <div id="datos-empresa-factura" class="operational-info-panel">
                     <p>Completa primero el <a href="{% url 'perfilEmpresa' %}">perfil de la empresa</a>.</p>
                 </div>
             {% endif %}
+            <h3 class="operational-section-title">Datos generales</h3>
             <label for="tipo-factura" class="textoF">Tipo de factura <span class="asterico">*</span></label>
             <select id="tipo-factura" name="tipo">
                 <option value="normal">Factura Normal</option>
                 <option value="credito">Factura de Crédito Fiscal (con comprobante)</option>
             </select>
-            <div class="opcionesF">
+            <h3 class="operational-section-title">Datos del cliente</h3>
+            <div class="opcionesF operational-fields">
             <label for="cliente-nombre">Nombre del Cliente <span class="asterico">*</span></label>
             <input type="text" id="cliente-nombre" required maxlength="150" placeholder="Nombre del cliente">
-            <div id="campo-rnc-cliente">
+            <div id="campo-rnc-cliente" class="operational-field">
                 <label for="cliente-rfc">RNC del cliente <span class="asterico">*</span></label>
                 <input type="text" id="cliente-rfc" maxlength="20" placeholder="Ej: 4-01-01006-2">
             </div>
@@ -93,6 +107,7 @@
                 <option value="16">16%</option>
             </select>
 
+            <h3 class="operational-section-title operational-full-width">Agregar artículo</h3>
             <label for="fact-producto">Producto <span class="asterico">*</span></label>
             <select id="fact-producto">
                 <option value="">Selecciona un producto</option>
@@ -104,7 +119,7 @@
             <input type="number" id="fact-cantidad" min="1" placeholder="1">
             <label for="fact-precio">Precio unitario <span class="asterico">*</span></label>
             <input type="number" id="fact-precio" min="0" step="0.01" placeholder="0.00">
-    </div>
+            </div>
     <div class="btn-aniado facturagen">
         <button type="button" id="fact-agregar-item">Agregar artículo</button>
     </div>
@@ -134,18 +149,22 @@
             <button type="button" id="fact-generar" disabled>Generar Factura</button>
             <button type="reset" id="fact-limpiar">Limpiar</button>
         </div>
+            </div>
+
+            <aside class="operational-side-column">
+                <h3 class="previewF">Vista previa</h3>
+                <div class="factura-preview operational-preview" aria-live="polite">
+                    <div>La factura aparecerá aquí</div>
+                </div>
+                <div class="btn-aniado operational-preview-actions">
+                    <button type="button" id="fact-imprimir" disabled><i class="fa-solid fa-file-pdf"></i> Generar PDF</button>
+                </div>
+            </aside>
+            </div>
         <p id="factura-mensaje" role="status"></p>
         </form>
-
-        <div>
-            <h3 class="previewF">Vista Previa de Factura</h3>
-            <div class="factura-preview" aria-live="polite">
-                <div>La factura aparecerá aquí</div>
-            </div>
-            <div class="btn-aniado"><button type="button" id="fact-imprimir" disabled>Generar PDF</button></div>
-        </div>
-    </div>
-</div>
+        </section>
+</main>
 <script src="{% static 'facturacion.js' %}" defer></script>
 </body>
 </html>

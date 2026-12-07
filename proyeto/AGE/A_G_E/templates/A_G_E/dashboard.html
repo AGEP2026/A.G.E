@@ -15,9 +15,9 @@
     <h1 class="tit">Dashboard</h1>
     
     <div class="perfil-dash">
-        <img src="" alt=""><i class="fa-regular fa-user"></i>
-        <h4>Usuario: <h6 id="usuario-dashboard">Mi mismo</h6></h4>
-        <a href="{% url 'logout' %}">Cerrar Sesion</a>
+    <i class="fa-regular fa-user" aria-hidden="true"></i>
+    <h4>Usuario: <span id="usuario-dashboard">{{ nombre_usuario }}</span></h4>
+    <a href="{% url 'logout' %}">Cerrar sesión</a>
     </div>
 
     <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
@@ -67,21 +67,21 @@
                 <div class="kpi-icon green"><i class="fa-solid fa-boxes-stacked"></i></div>
                 <div class="kpi-detalles">
                     <span>Stock Disponible</span>
-                    <h3>0 items</h3>
+                    <h3 id="dashboard-stock-disponible">{{ stock_disponible }} items</h3>
                 </div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-icon orange"><i class="fa-solid fa-gears"></i></div>
                 <div class="kpi-detalles">
                     <span>Órdenes Producción</span>
-                    <h3 id="dashboard-ordenes-produccion">0 activas</h3>
+                    <h3>{{ ordenes_activas }} activas</h3>
                 </div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-icon purple"><i class="fa-solid fa-people-group"></i></div>
                 <div class="kpi-detalles">
                     <span>Clientes Activos</span>
-                    <h3>0</h3>
+                    <h3 id="dashboard-clientes-activos">{{ clientes_activos }}</h3>
                 </div>
             </div>
         </div>

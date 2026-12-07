@@ -37,7 +37,9 @@
         </div>
     </aside>
 
-    <main class="historial-facturas historial-produccion">
+    <main class="historial-facturas historial-produccion" data-production-api="true"
+          data-orders-url="{% url 'ordenes_produccion_api' %}"
+          data-detail-url="{% url 'orden_produccion_api_detalle' orden_id=123456789 %}">
         <div class="produccion-encabezado">
             <div>
                 <h2>Órdenes de producción</h2>
@@ -96,13 +98,6 @@
             <button type="button" class="btn-factura" id="exportar-ordenes" title="Exportar órdenes" aria-label="Exportar órdenes">
                 <i class="fa-solid fa-file-export fatodo"></i>
             </button>
-            <label class="btn-factura" for="importar-ordenes" title="Importar órdenes" aria-label="Importar órdenes">
-                <i class="fa-solid fa-file-import fatodo"></i>
-            </label>
-            <input type="file" id="importar-ordenes" accept="application/json,.json" hidden>
-            <button type="button" class="btn-factura" id="guardar-ordenes" title="Guardar órdenes" aria-label="Guardar órdenes">
-                <i class="fa-regular fa-floppy-disk fatodo"></i>
-            </button>
             <a href="{% url 'agregar_orden' %}" class="btn-factura" title="Crear una orden" aria-label="Crear una orden">
                 <i class="fa-solid fa-file-circle-plus fatodo"></i>
             </a>
@@ -122,5 +117,6 @@
         <div id="detalle-orden"></div>
     </section>
 </div>
+<script src="{% static 'produccion.js' %}" defer></script>
 </body>
 </html>
