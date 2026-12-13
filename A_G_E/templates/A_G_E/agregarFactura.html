@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facturación</title>
+    {% load static %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="{% static 'script.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="contenedor">
+    <h1 class="tit">Crear Factura</h1>
+    <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
+        <i class="fa-solid fa-bars menuoculto" style="background: transparent; color:var(--colorseleccion);"></i>
+    </button>
+    <aside id="navlateral" class="navlateral">
+        <div class="nav">
+            <nav>
+                <ul>
+                    <img src="{% static 'image/logo_fondo_negro.png' %}" alt="Logo de la empresa" class="logonav" width="100">
+                    <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
+                    <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
+                    <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
+                    <li class="seleccionadoNav"><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
+                    <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
+                    <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
+                    <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
+                    <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
+                </ul>
+                <p class="footerNav" style="color: #fff;">2026 A.G.E. Todos los derechos reservados.&#174;</p>
+            </nav>
+        </div>
+     </aside>
+     <main class="formulario operational-form-page" data-persisted-invoices="true"
+          data-create-url="{% url 'crear_factura_api' %}"
+          data-list-url="{% url 'facturas_api' %}"
+          data-products-url="{% url 'productos_api' %}">
+        <section class="agregarfactura operational-form-card">
+            <form id="form-factura" class="operational-document-form">
+            {% csrf_token %}
+            <header class="operational-form-header">
+                <div>
+                    <span class="operational-form-kicker"><i class="fa-solid fa-file-invoice"></i> Documento comercial</span>
+                    <h2>Información de la factura</h2>
+                </div>
+                <a href="{% url 'facturacion' %}" class="operational-back-link">
+                    <i class="fa-solid fa-arrow-left"></i> Volver
+                </a>
+            </header>
+            <div class="operational-form-layout">
+            <div class="operational-main-column">
+            <h2>Datos de la empresa</h2>
+            {% if perfil_empresa %}
+                <div id="datos-empresa-factura" class="operational-info-panel" data-rnc="{{ perfil_empresa.rnc }}">
+                    <p><strong>{{ perfil_empresa.nombre }}</strong></p>
+                    <p>RNC: {{ perfil_empresa.rnc }}</p>
+                    <p>{{ perfil_empresa.direccion }}</p>
+                    <p>{{ perfil_empresa.correo }}</p>
+                </div>
+            {% else %}
+                <div id="datos-empresa-factura" class="operational-info-panel">
+                    <p>Completa primero el <a href="{% url 'perfilEmpresa' %}">perfil de la empresa</a>.</p>
+                </div>
+            {% endif %}
+            <h3 class="operational-section-title">Datos generales</h3>
+            <label for="tipo-factura" class="textoF">Tipo de factura <span class="asterico">*</span></label>
+            <select id="tipo-factura" name="tipo">
+                <option value="normal">Factura Normal</option>
+                <option value="credito">Factura de Crédito Fiscal (con comprobante)</option>
+            </select>
+            <h3 class="operational-section-title">Datos del cliente</h3>
+            <div class="opcionesF operational-fields">
+            <label for="cliente-nombre">Nombre del Cliente <span class="asterico">*</span></label>
+            <input type="text" id="cliente-nombre" required maxlength="150" placeholder="Nombre del cliente">
+            <div id="campo-rnc-cliente" class="operational-field">
+                <label for="cliente-rfc">RNC del cliente <span class="asterico">*</span></label>
+                <input type="text" id="cliente-rfc" maxlength="20" placeholder="Ej: 4-01-01006-2">
+            </div>
+            <label for="cliente-direccion">Dirección <span class="asterico">*</span></label>
+            <input type="text" id="cliente-direccion" required maxlength="255" placeholder="Dirección del cliente">
+            <label for="cliente-correo">Correo <span class="asterico">*</span></label>
+            <input type="email" id="cliente-correo" required placeholder="cliente@correo.com">
+            <label for="comprobante-fiscal">RNC para comprobante fiscal</label>
+            <input type="text" id="comprobante-fiscal" readonly>
+            <small id="ayuda-rnc-comprobante">Se usará el RNC de la empresa.</small>
+            <label for="fact-metodo-pago">Método de pago <span class="asterico">*</span></label>
+            <select id="fact-metodo-pago" required>
+                <option value="">Selecciona un método de pago</option>
+                <option value="tarjeta">Tarjeta de crédito</option>
+                <option value="transferencia">Transferencia bancaria</option>
+                <option value="efectivo">Efectivo</option>
+                <option value="digital">Billeteras digitales</option>
+            </select>
+            <label for="fact-estado">Estado de pago</label>
+            <select id="fact-estado">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Pagada">Pagada</option>
+            </select>
+            <label for="tasa-impuesto-factura">ITBIS</label>
+            <select id="tasa-impuesto-factura" name="tasa_impuesto">
+                <option value="18">18%</option>
+                <option value="16">16%</option>
+            </select>
+
+            <h3 class="operational-section-title operational-full-width">Agregar artículo</h3>
+            <label for="fact-producto">Producto <span class="asterico">*</span></label>
+            <select id="fact-producto">
+                <option value="">Selecciona un producto</option>
+            </select>
+            <label for="fact-producto-manual">O escribe el producto</label>
+            <input type="text" id="fact-producto-manual" placeholder="Nombre del producto">
+
+            <label for="fact-cantidad">Cantidad <span class="asterico">*</span></label>
+            <input type="number" id="fact-cantidad" min="1" placeholder="1">
+            <label for="fact-precio">Precio unitario <span class="asterico">*</span></label>
+            <input type="number" id="fact-precio" min="0" step="0.01" placeholder="0.00">
+            </div>
+    <div class="btn-aniado facturagen">
+        <button type="button" id="fact-agregar-item">Agregar artículo</button>
+    </div>
+        <h3>Detalle de Factura</h3>
+
+        <div class="items-carrito" id="factura-items">
+            <div>Sin productos aún</div>
+        </div>
+
+        <div class="resumen-venta">
+            <div class="resumen-fila">
+                <span>Subtotal:</span>
+                <span id="fact-subtotal">$0.00</span>
+            </div>
+            <div class="resumen-fila">
+                <span>ITBIS (<span id="etiqueta-itbis">18</span>%):</span>
+                <span id="fact-iva">$0.00</span>
+            </div>
+            <div class="resumen-fila total">
+                <span>TOTAL:</span>
+                <span id="fact-total">$0.00</span>
+            </div>
+        </div>
+
+        <div class="btn-aniado crearfactura-btn">
+            <button type="button" id="fact-cotizar">Cotizar</button>
+            <button type="button" id="fact-generar" disabled>Generar Factura</button>
+            <button type="reset" id="fact-limpiar">Limpiar</button>
+        </div>
+            </div>
+
+            <aside class="operational-side-column">
+                <h3 class="previewF">Vista previa</h3>
+                <div class="factura-preview operational-preview" aria-live="polite">
+                    <div>La factura aparecerá aquí</div>
+                </div>
+                <div class="btn-aniado operational-preview-actions">
+                    <button type="button" id="fact-imprimir" disabled><i class="fa-solid fa-file-pdf"></i> Generar PDF</button>
+                </div>
+            </aside>
+            </div>
+        <p id="factura-mensaje" role="status"></p>
+        </form>
+        </section>
+</main>
+<script src="{% static 'facturacion.js' %}" defer></script>
+</body>
+</html>

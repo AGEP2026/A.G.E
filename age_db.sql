@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 07-12-2026 a las 05:56:11
+-- Tiempo de generación: 13-12-2026 a las 23:55:38
 -- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- Versión de PHP: 8.0.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Base de datos: `age_db`
+-- Base de datos: `age`
 --
 
 -- --------------------------------------------------------
@@ -181,6 +181,9 @@ CREATE TABLE `clientes_operacionales` (
   `telefono` varchar(30) NOT NULL,
   `correo` varchar(254) NOT NULL,
   `direccion` varchar(255) NOT NULL,
+  `fecha_registro` date DEFAULT NULL,
+  `descripcion` text DEFAULT NULL,
+  `estado` varchar(20) NOT NULL DEFAULT 'Activo',
   `creado` datetime(6) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
@@ -220,7 +223,7 @@ CREATE TABLE `detalles_orden_produccion` (
   `importe` decimal(12,2) NOT NULL,
   `orden_id` bigint(20) NOT NULL,
   `producto_id` bigint(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -343,6 +346,26 @@ INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALU
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `empleados`
+--
+
+CREATE TABLE `empleados` (
+  `id` bigint(20) NOT NULL,
+  `codigo` varchar(20) NOT NULL,
+  `nombre` varchar(150) NOT NULL,
+  `telefono` varchar(30) NOT NULL,
+  `correo` varchar(254) NOT NULL,
+  `identificacion` varchar(30) DEFAULT NULL,
+  `area` varchar(50) NOT NULL DEFAULT 'Produccion',
+  `horario` time DEFAULT NULL,
+  `descripcion` text DEFAULT NULL,
+  `estado` varchar(20) NOT NULL DEFAULT 'Activo',
+  `creado` datetime(6) NOT NULL DEFAULT current_timestamp(6)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `invoices`
 --
 
@@ -366,7 +389,7 @@ CREATE TABLE `invoices` (
   `total` decimal(12,2) NOT NULL,
   `fecha` datetime(6) NOT NULL,
   `cliente_rel_id` bigint(20) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `invoices`
@@ -389,7 +412,7 @@ CREATE TABLE `invoice_items` (
   `importe` decimal(12,2) NOT NULL,
   `factura_id` bigint(20) NOT NULL,
   `producto_rel_id` bigint(20) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `invoice_items`
@@ -411,7 +434,7 @@ CREATE TABLE `movimientos_inventario` (
   `motivo` varchar(255) NOT NULL,
   `fecha` datetime(6) NOT NULL,
   `producto_id` bigint(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -427,7 +450,7 @@ CREATE TABLE `ordenes_produccion` (
   `horas_estimadas` decimal(8,2) NOT NULL,
   `costo_estimado` decimal(12,2) NOT NULL,
   `fecha` datetime(6) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -468,7 +491,7 @@ CREATE TABLE `productos_operacionales` (
   `proveedor` varchar(150) NOT NULL,
   `precio` decimal(12,2) NOT NULL,
   `cantidad` int(10) UNSIGNED NOT NULL CHECK (`cantidad` >= 0)
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -681,6 +704,14 @@ ALTER TABLE `django_session`
   ADD KEY `django_session_expire_date_a5c62663` (`expire_date`);
 
 --
+-- Indices de la tabla `empleados`
+--
+ALTER TABLE `empleados`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_empleados_codigo` (`codigo`),
+  ADD UNIQUE KEY `uq_empleados_identificacion` (`identificacion`);
+
+--
 -- Indices de la tabla `invoices`
 --
 ALTER TABLE `invoices`
@@ -848,16 +879,22 @@ ALTER TABLE `django_migrations`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
+-- AUTO_INCREMENT de la tabla `empleados`
+--
+ALTER TABLE `empleados`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT de la tabla `invoices`
 --
 ALTER TABLE `invoices`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de la tabla `invoice_items`
 --
 ALTER TABLE `invoice_items`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de la tabla `movimientos_inventario`

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Inicio</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="{% static 'script.js' %}" defer></script>
+    <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="contenedor asd">
+    <h1 class="tit">Dashboard</h1>
+    
+    <div class="perfil-dash">
+    <i class="fa-regular fa-user" aria-hidden="true"></i>
+    <h4>Usuario: <span id="usuario-dashboard">{{ nombre_usuario }}</span></h4>
+    <a href="{% url 'logout' %}">Cerrar sesión</a>
+    </div>
+
+    <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
+        <i class="fa-solid fa-bars menuoculto" style="background: transparent; color:var(--colorseleccion);"></i>
+    </button>
+    
+    <!-- Navegación intacta -->
+    <aside id="navlateral" class="navlateral">
+        <div class="nav">
+            <nav>
+                <ul>
+                    <img src="{% static 'image/logo_fondo_negro.png' %}" alt="Logo de la empresa" class="logonav" width="100">
+                    <li class="seleccionadoNav"><a href="#"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
+                    <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
+                    <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
+                    <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
+                    <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
+                    <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
+                    <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
+                    <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
+                </ul>
+                <p class="footerNav" style="color: #fff;">2026 A.G.E. Todos los derechos reservados.&#174;</p>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal del Dashboard -->
+    <main class="dashboard-main-content" data-facturas-url="{% url 'facturas_api' %}">
+        
+        <!-- Mensaje de Bienvenida -->
+        <div class="bienvenida-banner">
+            <h2>Resumen General</h2>
+            <p>Estado del sistema e indicadores clave del negocio.</p>
+        </div>
+
+        <!-- Tarjetas de Resumen Rápido (KPIs) -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div class="kpi-detalles">
+                    <span>Facturado este mes</span>
+                    <h3 id="dashboard-facturas-mes">RD$ 0.00</h3>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fa-solid fa-boxes-stacked"></i></div>
+                <div class="kpi-detalles">
+                    <span>Stock Disponible</span>
+                    <h3 id="dashboard-stock-disponible">{{ stock_disponible }} items</h3>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fa-solid fa-gears"></i></div>
+                <div class="kpi-detalles">
+                    <span>Órdenes Producción</span>
+                    <h3>{{ ordenes_activas }} activas</h3>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="fa-solid fa-people-group"></i></div>
+                <div class="kpi-detalles">
+                    <span>Clientes Activos</span>
+                    <h3 id="dashboard-clientes-activos">{{ clientes_activos }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Accesos directos a Módulos principales -->
+        <h2 class="subtitulo-seccion"><i class="fa-solid fa-border-all"></i> Accesos Rápidos</h2>
+        <div class="targetas">
+            <a href="{% url 'facturacion' %}" class="targe">
+                <div class="targ-header">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <h2 class="tittarge">Facturación</h2>
+                </div>
+                <h5 class="target">Generar facturas electrónicas y gestionar cobros</h5>
+                <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{% url 'inventario' %}" class="targe">
+                <div class="targ-header">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <h2 class="tittarge">Inventario</h2>
+                </div>
+                <h5 class="target">Control, existencias y gestión de productos</h5>
+                <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{% url 'produccion' %}" class="targe">
+                <div class="targ-header">
+                    <i class="fa-solid fa-gears"></i>
+                    <h2 class="tittarge">Producción</h2>
+                </div>
+                <h5 class="target">Control y seguimiento de líneas de producción</h5>
+                <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{% url 'estadisticas' %}" class="targe">
+                <div class="targ-header">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <h2 class="tittarge">Estadísticas</h2>
+                </div>
+                <h5 class="target">Análisis de ventas y métricas empresariales</h5>
+                <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{% url 'empleados' %}" class="targe">
+                <div class="targ-header">
+                    <i class="fa-solid fa-user-group"></i>
+                    <h2 class="tittarge">Personal</h2>
+                </div>
+                <h5 class="target">Administrar empleados, roles y asignaciones</h5>
+                <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{% url 'clientes' %}" class="targe">
+                <div class="targ-header">
+                    <i class="fa-solid fa-people-group"></i>
+                    <h2 class="tittarge">Clientes</h2>
+                </div>
+                <h5 class="target">Directorio de clientes e historial de contactos</h5>
+                <span class="btn-acceso">Ingresar <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+        </div>
+
+    </main>
+</div>
+<script src="{% static 'estadisticas-facturas.js' %}" defer></script>
+<script src="{% static 'estadisticas-produccion.js' %}" defer></script>
+</body>
+</html>
