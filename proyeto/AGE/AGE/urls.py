@@ -21,3 +21,4 @@ urlpatterns = [
     path('', include('A_G_E.urls')),
     path('users/', include('users.urls')),
 ]
+handler403 = 'A_G_E.view.error403'
