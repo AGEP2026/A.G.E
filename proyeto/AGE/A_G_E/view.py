@@ -1,6 +1,6 @@
 import json
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-
+from users.decorators import permiso_requerido
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
@@ -59,26 +59,38 @@ def configuracion(request):
     return render(request, 'A_G_E/configuracion.html')
 
 
+@login_required
+@permiso_requerido('clientes', nivel=1)
 def clientes(request):
     return render(request, 'A_G_E/clientes.html')
 
 
+@login_required
+@permiso_requerido('facturacion', nivel=1)
 def facturacion(request):
     return render(request, 'A_G_E/facturacion.html')
 
 
+@login_required
+@permiso_requerido('empleados', nivel=1)
 def empleados(request):
     return render(request, 'A_G_E/empleados.html')
 
 
+@login_required
+@permiso_requerido('inventario', nivel=1)
 def inventario(request):
     return render(request, 'A_G_E/inventario.html')
 
 
+@login_required
+@permiso_requerido('produccion', nivel=1)
 def produccion(request):
     return render(request, 'A_G_E/produccion.html')
 
 
+@login_required
+@permiso_requerido('estadisticas', nivel=1)
 def estadisticas(request):
     return render(request, 'A_G_E/estadisticasGenerales.html')
 
@@ -121,6 +133,8 @@ def perfilEmpresa(request):
     return render(request, 'A_G_E/configPerfilEmpresa.html', {'perfil': perfil})
 
 
+@login_required
+@permiso_requerido('usuarios', nivel=2)
 def usuarios(request):
     return render(request, 'A_G_E/configUsuario.html')
 
@@ -145,20 +159,32 @@ def acercade(request):
     return render(request, 'A_G_E/configAcercaDe.html')
 
 
+@login_required
+@permiso_requerido('clientes', nivel=2)
 def aclientes(request):
     return render(request, 'A_G_E/aniadirCliente.html')
 
 
+@login_required
+@permiso_requerido('clientes', nivel=1)
 def verclientes(request):
     return render(request, 'A_G_E/verCliente.html')
 
 
+@login_required
+@permiso_requerido('empleados', nivel=1)
 def verempleados(request):
     return render(request, 'A_G_E/verEmpleado.html')
 
+
+@login_required
+@permiso_requerido('empleados', nivel=2)
 def empleados(request):
     return render(request, 'A_G_E/empleados.html')
 
+
+@login_required
+@permiso_requerido('facturacion', nivel=2)
 def afactura(request):
     return render(request, 'A_G_E/agregarFactura.html', {
         'perfil_empresa': CompanyProfile.objects.filter(pk=1).first(),
@@ -372,12 +398,21 @@ def factura_api_detalle(request, factura_id):
     factura.save(update_fields=['estado'])
     return JsonResponse({'factura': _invoice_json(factura)})
 
+
+@login_required
+@permiso_requerido('empleados', nivel=2)
 def aempleado(request):
     return render(request, 'A_G_E/agregarEmpleado.html')
 
+
+@login_required
+@permiso_requerido('inventario', nivel=2)
 def aproducto(request):
     return render(request, 'A_G_E/agregarProducto.html')
 
+
+@login_required
+@permiso_requerido('produccion', nivel=2)
 def aorden(request):
     return render(request, 'A_G_E/agregarOrden.html')
 
@@ -741,3 +776,7 @@ def orden_produccion_api_detalle(request, orden_id):
             'total': str(item.importe),
         } for item in orden.items.select_related('producto')],
     }})
+
+
+def error403(request, exception):
+    return render(request, 'A_G_E/403.html', status=403)
