@@ -1,0 +1,48 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 | A.G.E</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+    <main class="contenedor-principal2">
+
+        <section class="seccion-negra2">
+            <div class="contenido">
+                <img class="logo" src="{% static 'image/Logo_A.G.E.png' %}" alt="Logo A.G.E">
+            </div>
+        </section>
+
+        <section class="login">
+            <h1>403</h1>
+
+            <h2>Acceso denegado</h2>
+
+            <p>
+                No tienes permisos para acceder a esta página.
+            </p>
+
+            <p>
+                Contacta con el administrador si necesitas acceso.
+            </p>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-trabaja">
+                <i class="fa-solid fa-house"></i>
+                Volver al inicio
+            </a>
+        </section>
+
+    </main>
+
+</body>
+
+</html>
