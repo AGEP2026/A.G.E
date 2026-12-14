@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proveedores</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="{% static 'script.js' %}" defer></script>
+    <script src="{% static 'proveedores.js' %}" defer></script>
+    <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="contenedor pagina-proveedores">
+    <h1 class="tit">Proveedores</h1>
+    <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false" aria-label="Abrir navegación">
+        <i class="fa-solid fa-bars menuoculto" aria-hidden="true"></i>
+    </button>
+    <aside id="navlateral" class="navlateral">
+        <div class="nav">
+            <nav aria-label="Navegación principal">
+                <ul>
+                    <img src="{% static 'image/logo_fondo_negro.png' %}" alt="Logo de la empresa" class="logonav" width="100">
+                    <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
+                    <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
+                    <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
+                    <li class="seleccionadoNav"><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
+                    <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
+                    <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
+                    <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
+                    <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
+                    <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
+                </ul>
+                <p class="footerNav" style="color: #fff;">2026 A.G.E. Todos los derechos reservados.&#174;</p>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="proveedores-main" data-api-url="{% url 'proveedores_api' %}">
+        <header class="proveedores-encabezado">
+            <div>
+                <p class="proveedores-eyebrow">Directorio comercial</p>
+                <h2>Gestiona tus proveedores</h2>
+                <p>Guarda y consulta los datos de contacto de tus proveedores.</p>
+            </div>
+            <button type="button" class="proveedores-agregar" id="abrir-dialogo-proveedor">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Agregar proveedor
+            </button>
+        </header>
+
+        <section class="proveedores-panel" aria-label="Directorio de proveedores">
+            <div class="proveedores-toolbar">
+                <label class="proveedores-busqueda" for="buscar-proveedores">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscar-proveedores" placeholder="Buscar por nombre, dirección o email">
+                </label>
+                <p id="total-proveedores" class="proveedores-total" aria-live="polite">Cargando proveedores...</p>
+            </div>
+            <div class="proveedores-tabla-scroll">
+                <table class="proveedores-tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Dirección</th>
+                            <th scope="col">Email</th>
+                            <th scope="col"><span class="sr-only">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="proveedores-body">
+                        <tr><td class="proveedores-vacio" colspan="4">Cargando proveedores...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="dialogo-proveedor" id="dialogo-proveedor" aria-labelledby="dialogo-proveedor-titulo">
+        <div class="dialogo-proveedor__encabezado">
+            <div>
+                <p class="proveedores-eyebrow">Directorio comercial</p>
+                <h2 id="dialogo-proveedor-titulo">Agregar proveedor</h2>
+            </div>
+            <button type="button" class="dialogo-proveedor__cerrar-icono" data-cerrar-formulario aria-label="Cerrar formulario">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <form id="form-proveedor">
+            {% csrf_token %}
+            <label for="proveedor-nombre">Nombre</label>
+            <input id="proveedor-nombre" name="nombre" type="text" maxlength="150" autocomplete="organization" required>
+
+            <label for="proveedor-direccion">Dirección</label>
+            <input id="proveedor-direccion" name="direccion" type="text" maxlength="255" autocomplete="street-address" required>
+
+            <label for="proveedor-correo">Email</label>
+            <input id="proveedor-correo" name="correo" type="email" maxlength="254" autocomplete="email" required>
+
+            <p id="error-proveedor" class="proveedor-error" role="alert" hidden></p>
+            <div class="dialogo-proveedor__pie">
+                <button type="button" class="proveedor-boton-secundario" data-cerrar-formulario>Cancelar</button>
+                <button type="submit" class="proveedor-boton-principal" id="guardar-proveedor">Guardar proveedor</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="dialogo-proveedor" id="dialogo-detalle-proveedor" aria-labelledby="detalle-proveedor-nombre">
+        <div class="dialogo-proveedor__encabezado">
+            <div>
+                <p class="proveedores-eyebrow">Información de contacto</p>
+                <h2 id="detalle-proveedor-nombre"></h2>
+            </div>
+        </div>
+        <dl class="proveedor-detalle">
+            <div>
+                <dt>Dirección</dt>
+                <dd id="detalle-proveedor-direccion"></dd>
+            </div>
+            <div>
+                <dt>Email</dt>
+                <dd id="detalle-proveedor-correo"></dd>
+            </div>
+        </dl>
+        <div class="dialogo-proveedor__pie">
+            <button type="button" class="proveedor-boton-secundario" data-cerrar-detalle>Cerrar</button>
+            <button type="button" class="proveedor-boton-principal" id="editar-proveedor">
+                <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                Editar
+            </button>
+            <button type="button" class="proveedor-boton-eliminar" id="eliminar-proveedor-desde-detalle">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                Eliminar
+            </button>
+        </div>
+    </dialog>
+
+    <dialog class="dialogo-proveedor" id="dialogo-eliminar-proveedor" aria-labelledby="dialogo-eliminar-proveedor-titulo">
+        <div class="dialogo-proveedor__encabezado">
+            <div>
+                <p class="proveedores-eyebrow">Confirmar eliminación</p>
+                <h2 id="dialogo-eliminar-proveedor-titulo">¿Eliminar proveedor?</h2>
+            </div>
+        </div>
+        <p class="dialogo-eliminar-proveedor__mensaje">Se eliminará <strong id="nombre-proveedor-eliminar"></strong>. Esta acción no se puede deshacer.</p>
+        <p id="error-eliminar-proveedor" class="proveedor-error" role="alert" hidden></p>
+        <div class="dialogo-proveedor__pie">
+            <button type="button" class="proveedor-boton-secundario" data-cancelar-eliminar-proveedor>Cancelar</button>
+            <button type="button" class="proveedor-boton-eliminar" id="confirmar-eliminar-proveedor">Eliminar proveedor</button>
+        </div>
+    </dialog>
+</div>
+</body>
+</html>
