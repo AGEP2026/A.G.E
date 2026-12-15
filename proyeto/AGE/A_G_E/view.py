@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from users.decorators import permiso_requerido
 from django.contrib.auth.decorators import login_required
@@ -15,13 +16,16 @@ from users.models import UserRole
 from django.contrib.auth import logout
 from .models import (
     CompanyProfile,
+    Categoria,
     Cliente,
     DetalleOrdenProduccion,
+    Empleado,
     Invoice,
     InvoiceItem,
     MovimientoInventario,
     OrdenProduccion,
     Producto,
+    Proveedor,
 )
 
 def A_G_E(request):
@@ -68,6 +72,12 @@ def clientes(request):
 
 @login_required
 @permiso_requerido('facturacion', nivel=1)
+def proveedores(request):
+    return render(request, 'A_G_E/proveedores.html')
+
+
+@login_required
+@permiso_requerido('facturacion', nivel=1)
 def facturacion(request):
     return render(request, 'A_G_E/facturacion.html')
 
@@ -81,6 +91,12 @@ def empleados(request):
 @permiso_requerido('inventario', nivel=1)
 def inventario(request):
     return render(request, 'A_G_E/inventario.html')
+
+
+@login_required
+@permiso_requerido('inventario', nivel=1)
+def categorias(request):
+    return render(request, 'A_G_E/categorias.html')
 
 
 @login_required
@@ -176,13 +192,6 @@ def verclientes(request):
 @permiso_requerido('empleados', nivel=1)
 def verempleados(request):
     return render(request, 'A_G_E/verEmpleado.html')
-
-
-@login_required
-@permiso_requerido('empleados', nivel=2)
-def empleados(request):
-    return render(request, 'A_G_E/empleados.html')
-
 
 @login_required
 @permiso_requerido('facturacion', nivel=2)
@@ -399,6 +408,8 @@ def factura_api_detalle(request, factura_id):
     factura.save(update_fields=['estado'])
     return JsonResponse({'factura': _invoice_json(factura)})
 
+@login_required
+@permiso_requerido('empleados', nivel=2)
 def aempleado(request):
     return render(request, 'A_G_E/agregarEmpleado.html')
 
@@ -408,6 +419,8 @@ def aempleado(request):
 def aproducto(request):
     return render(request, 'A_G_E/agregarProducto.html')
 
+@login_required
+@permiso_requerido('produccion', nivel=2)
 def aorden(request):
     return render(request, 'A_G_E/agregarOrden.html')
 
@@ -454,20 +467,66 @@ def _json_payload(request):
         return None
 
 
-@require_http_methods(['GET', 'POST'])
+def _cliente_json(cliente):
+    return {
+        'id': cliente.pk,
+        'nombre': cliente.nombre,
+        'rnc': cliente.rnc,
+        'telefono': cliente.telefono,
+        'correo': cliente.correo,
+        'direccion': cliente.direccion,
+        'ubicacion': cliente.ubicacion or cliente.direccion,
+        'fechaRegistro': (
+            cliente.fecha_registro.isoformat()
+            if hasattr(cliente.fecha_registro, 'isoformat')
+            else str(cliente.fecha_registro or '')
+        ),
+        'descripcion': cliente.descripcion,
+    }
+
+
+@require_http_methods(['GET', 'POST', 'PATCH', 'DELETE'])
 def clientes_api(request):
+    if request.method == 'DELETE':
+        payload = _json_payload(request)
+        cliente_id = payload.get('id') if payload else None
+        cliente = get_object_or_404(Cliente, pk=cliente_id)
+        cliente.delete()
+        return JsonResponse({'eliminado': True})
+
+    if request.method == 'PATCH':
+        payload = _json_payload(request)
+        if payload is None:
+            return JsonResponse({'error': 'Los datos del cliente no tienen formato JSON válido.'}, status=400)
+        cliente = get_object_or_404(Cliente, pk=payload.get('id'))
+        nombre = str(payload.get('nombre', cliente.nombre)).strip()
+        correo = str(payload.get('correo', cliente.correo)).strip()
+        if not nombre or len(nombre) > 150:
+            return JsonResponse({'error': 'El nombre del cliente es obligatorio y no puede superar 150 caracteres.'}, status=400)
+        if correo:
+            try:
+                validate_email(correo)
+            except ValidationError:
+                return JsonResponse({'error': 'Introduce un correo válido para el cliente.'}, status=400)
+        cliente.nombre = nombre
+        cliente.telefono = str(payload.get('telefono', cliente.telefono)).strip()[:30]
+        cliente.correo = correo
+        cliente.ubicacion = str(payload.get('ubicacion', cliente.ubicacion)).strip()[:255]
+        cliente.direccion = cliente.ubicacion
+        fecha = str(payload.get('fechaRegistro', '')).strip()
+        if fecha:
+            try:
+                cliente.fecha_registro = date.fromisoformat(fecha)
+            except ValueError:
+                return JsonResponse({'error': 'La fecha de registro no es válida.'}, status=400)
+        else:
+            cliente.fecha_registro = None
+        cliente.descripcion = str(payload.get('descripcion', cliente.descripcion)).strip()
+        cliente.save()
+        return JsonResponse({'cliente': _cliente_json(cliente)})
+
     if request.method == 'GET':
-        return JsonResponse({'clientes': [
-            {
-                'id': cliente.pk,
-                'nombre': cliente.nombre,
-                'rnc': cliente.rnc,
-                'telefono': cliente.telefono,
-                'correo': cliente.correo,
-                'direccion': cliente.direccion,
-            }
-            for cliente in Cliente.objects.all()
-        ]})
+        return JsonResponse({'clientes': [_cliente_json(cliente) for cliente in Cliente.objects.all()]})
 
     payload = _json_payload(request)
     if payload is None:
@@ -481,25 +540,248 @@ def clientes_api(request):
             validate_email(correo)
         except ValidationError:
             return JsonResponse({'error': 'Introduce un correo válido para el cliente.'}, status=400)
+    fecha_texto = str(payload.get('fechaRegistro', '')).strip()
+    try:
+        fecha_registro = date.fromisoformat(fecha_texto) if fecha_texto else None
+    except ValueError:
+        return JsonResponse({'error': 'La fecha de registro no es válida.'}, status=400)
     cliente = Cliente.objects.create(
         nombre=nombre,
         rnc=str(payload.get('rnc', '')).strip()[:20],
         telefono=str(payload.get('telefono', '')).strip()[:30],
         correo=correo,
-        direccion=str(payload.get('direccion', '')).strip()[:255],
+        direccion=str(payload.get('direccion', payload.get('ubicacion', ''))).strip()[:255],
+        ubicacion=str(payload.get('ubicacion', '')).strip()[:255],
+        fecha_registro=fecha_registro,
+        descripcion=str(payload.get('descripcion', '')).strip(),
     )
-    return JsonResponse({'cliente': {
-        'id': cliente.pk,
-        'nombre': cliente.nombre,
-        'rnc': cliente.rnc,
-        'telefono': cliente.telefono,
-        'correo': cliente.correo,
-        'direccion': cliente.direccion,
-    }}, status=201)
+    return JsonResponse({'cliente': _cliente_json(cliente)}, status=201)
+
+
+def _empleado_json(empleado):
+    return {
+        'id': empleado.pk,
+        'identificador': f'EMP-{empleado.pk:03d}',
+        'idEmpleado': f'EMP-{empleado.pk:03d}',
+        'nombre': empleado.nombre,
+        'telefono': empleado.telefono,
+        'correo': empleado.correo,
+        'identificacion': empleado.identificacion,
+        'area': empleado.area,
+        'horario': empleado.horario,
+        'descripcion': empleado.descripcion,
+        'estado': empleado.estado,
+    }
+
+
+@require_http_methods(['GET', 'POST', 'PATCH', 'DELETE'])
+def empleados_api(request):
+    if request.method == 'GET':
+        return JsonResponse({'empleados': [_empleado_json(item) for item in Empleado.objects.all()]})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos del empleado no tienen formato JSON válido.'}, status=400)
+
+    if request.method == 'DELETE':
+        empleado = get_object_or_404(Empleado, pk=payload.get('id'))
+        empleado.delete()
+        return JsonResponse({'eliminado': True})
+
+    nombre = str(payload.get('nombre', '')).strip()
+    correo = str(payload.get('correo', '')).strip()
+    if not nombre or len(nombre) > 150:
+        return JsonResponse({'error': 'El nombre del empleado es obligatorio y no puede superar 150 caracteres.'}, status=400)
+    if correo:
+        try:
+            validate_email(correo)
+        except ValidationError:
+            return JsonResponse({'error': 'Introduce un correo válido para el empleado.'}, status=400)
+
+    values = {
+        'nombre': nombre,
+        'telefono': str(payload.get('telefono', '')).strip()[:30],
+        'correo': correo,
+        'identificacion': str(payload.get('identificacion', '')).strip()[:30],
+        'area': str(payload.get('area', 'Otra')).strip(),
+        'horario': str(payload.get('horario', '')).strip()[:20],
+        'descripcion': str(payload.get('descripcion', '')).strip(),
+        'estado': str(payload.get('estado', 'Activo')).strip() or 'Activo',
+    }
+    if request.method == 'PATCH':
+        empleado = get_object_or_404(Empleado, pk=payload.get('id'))
+        for campo, valor in values.items():
+            setattr(empleado, campo, valor)
+        empleado.save()
+        return JsonResponse({'empleado': _empleado_json(empleado)})
+
+    empleado = Empleado.objects.create(**values)
+    return JsonResponse({'empleado': _empleado_json(empleado)}, status=201)
+
+
+def _proveedor_json(proveedor):
+    return {
+        'id': proveedor.pk,
+        'nombre': proveedor.nombre,
+        'telefono': proveedor.telefono,
+        'direccion': proveedor.direccion,
+        'correo': proveedor.correo,
+    }
+
+
+@require_http_methods(['GET', 'POST', 'PATCH', 'DELETE'])
+def proveedores_api(request):
+    if request.method == 'GET':
+        return JsonResponse({
+            'proveedores': [_proveedor_json(proveedor) for proveedor in Proveedor.objects.all()]
+        })
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos del proveedor no tienen formato JSON válido.'}, status=400)
+
+    if request.method in {'PATCH', 'DELETE'}:
+        try:
+            proveedor_id = int(payload.get('id', 0))
+        except (TypeError, ValueError):
+            proveedor_id = 0
+        proveedor = get_object_or_404(Proveedor, pk=proveedor_id)
+        if request.method == 'DELETE':
+            proveedor.delete()
+            return JsonResponse({'eliminado': True})
+
+        nombre = str(payload.get('nombre', proveedor.nombre)).strip()
+        telefono = str(payload.get('telefono', proveedor.telefono)).strip()
+        direccion = str(payload.get('direccion', proveedor.direccion)).strip()
+        correo = str(payload.get('correo', proveedor.correo)).strip()
+        if not nombre or len(nombre) > 150:
+            return JsonResponse({'error': 'El nombre del proveedor es obligatorio y no puede superar 150 caracteres.'}, status=400)
+        if not direccion or len(direccion) > 255:
+            return JsonResponse({'error': 'La dirección del proveedor es obligatoria y no puede superar 255 caracteres.'}, status=400)
+        if not correo:
+            return JsonResponse({'error': 'El correo del proveedor es obligatorio.'}, status=400)
+        try:
+            validate_email(correo)
+        except ValidationError:
+            return JsonResponse({'error': 'Introduce un correo válido para el proveedor.'}, status=400)
+
+        proveedor.nombre = nombre
+        proveedor.telefono = telefono[:30]
+        proveedor.direccion = direccion
+        proveedor.correo = correo
+        proveedor.save(update_fields=['nombre', 'telefono', 'direccion', 'correo'])
+        return JsonResponse({'proveedor': _proveedor_json(proveedor)})
+
+    nombre = str(payload.get('nombre', '')).strip()
+    telefono = str(payload.get('telefono', '')).strip()
+    direccion = str(payload.get('direccion', '')).strip()
+    correo = str(payload.get('correo', '')).strip()
+    if not nombre or len(nombre) > 150:
+        return JsonResponse({'error': 'El nombre del proveedor es obligatorio y no puede superar 150 caracteres.'}, status=400)
+    if not direccion or len(direccion) > 255:
+        return JsonResponse({'error': 'La dirección del proveedor es obligatoria y no puede superar 255 caracteres.'}, status=400)
+    if not correo:
+        return JsonResponse({'error': 'El correo del proveedor es obligatorio.'}, status=400)
+    try:
+        validate_email(correo)
+    except ValidationError:
+        return JsonResponse({'error': 'Introduce un correo válido para el proveedor.'}, status=400)
+
+    proveedor = Proveedor.objects.create(
+        nombre=nombre,
+        telefono=telefono[:30],
+        direccion=direccion,
+        correo=correo,
+    )
+    return JsonResponse({'proveedor': _proveedor_json(proveedor)}, status=201)
+
+
+@require_http_methods(['PATCH', 'DELETE'])
+def proveedor_api_detalle(request, proveedor_id):
+    proveedor = get_object_or_404(Proveedor, pk=proveedor_id)
+
+    if request.method == 'DELETE':
+        proveedor.delete()
+        return JsonResponse({'eliminado': True})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos del proveedor no tienen formato JSON válido.'}, status=400)
+
+    nombre = str(payload.get('nombre', proveedor.nombre)).strip()
+    telefono = str(payload.get('telefono', proveedor.telefono)).strip()
+    direccion = str(payload.get('direccion', proveedor.direccion)).strip()
+    correo = str(payload.get('correo', proveedor.correo)).strip()
+    if not nombre or len(nombre) > 150:
+        return JsonResponse({'error': 'El nombre del proveedor es obligatorio y no puede superar 150 caracteres.'}, status=400)
+    if not direccion or len(direccion) > 255:
+        return JsonResponse({'error': 'La dirección del proveedor es obligatoria y no puede superar 255 caracteres.'}, status=400)
+    if not correo:
+        return JsonResponse({'error': 'El correo del proveedor es obligatorio.'}, status=400)
+    try:
+        validate_email(correo)
+    except ValidationError:
+        return JsonResponse({'error': 'Introduce un correo válido para el proveedor.'}, status=400)
+
+    proveedor.nombre = nombre
+    proveedor.telefono = telefono[:30]
+    proveedor.direccion = direccion
+    proveedor.correo = correo
+    proveedor.save(update_fields=['nombre', 'telefono', 'direccion', 'correo'])
+    return JsonResponse({'proveedor': _proveedor_json(proveedor)})
 
 
 @require_http_methods(['GET', 'POST'])
+def categorias_api(request):
+    if request.method == 'GET':
+        return JsonResponse({'categorias': [
+            {'id': categoria.pk, 'nombre': categoria.nombre}
+            for categoria in Categoria.objects.all()
+        ]})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos de la categoría no tienen formato JSON válido.'}, status=400)
+    nombre = str(payload.get('nombre', '')).strip()
+    if not nombre or len(nombre) > 100:
+        return JsonResponse({'error': 'El nombre de la categoría es obligatorio y no puede superar 100 caracteres.'}, status=400)
+    categoria, creada = Categoria.objects.get_or_create(nombre=nombre)
+    return JsonResponse({'categoria': {'id': categoria.pk, 'nombre': categoria.nombre}}, status=201 if creada else 200)
+
+
+@require_http_methods(['PATCH', 'DELETE'])
+def categoria_api_detalle(request, categoria_id):
+    categoria = get_object_or_404(Categoria, pk=categoria_id)
+
+    if request.method == 'DELETE':
+        categoria.delete()
+        return JsonResponse({'eliminado': True})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos de la categoría no tienen formato JSON válido.'}, status=400)
+    nombre = str(payload.get('nombre', '')).strip()
+    if not nombre or len(nombre) > 100:
+        return JsonResponse({'error': 'El nombre de la categoría es obligatorio y no puede superar 100 caracteres.'}, status=400)
+    if Categoria.objects.filter(nombre__iexact=nombre).exclude(pk=categoria.pk).exists():
+        return JsonResponse({'error': 'Ya existe una categoría con ese nombre.'}, status=400)
+
+    categoria.nombre = nombre
+    categoria.save(update_fields=['nombre'])
+    return JsonResponse({'categoria': {'id': categoria.pk, 'nombre': categoria.nombre}})
+
+
+@require_http_methods(['GET', 'POST', 'DELETE'])
 def productos_api(request):
+    if request.method == 'DELETE':
+        payload = _json_payload(request)
+        if payload is None:
+            return JsonResponse({'error': 'Los datos de eliminación no tienen formato JSON válido.'}, status=400)
+        producto_id = payload.get('id')
+        producto = get_object_or_404(Producto, pk=producto_id)
+        producto.delete()
+        return JsonResponse({'eliminado': True})
+
     if request.method == 'GET':
         return JsonResponse({'productos': [{
             'id': producto.pk,
@@ -527,6 +809,7 @@ def productos_api(request):
     if not precio.is_finite() or precio < 0 or cantidad < 0:
         return JsonResponse({'error': 'El precio y la cantidad deben ser valores positivos.'}, status=400)
 
+    Categoria.objects.get_or_create(nombre=categoria)
     producto = Producto.objects.create(
         nombre=nombre,
         descripcion=str(payload.get('descripcion', '')).strip(),
@@ -552,8 +835,62 @@ def productos_api(request):
     }}, status=201)
 
 
-@require_POST
+@require_http_methods(['PATCH', 'DELETE'])
+def producto_api_detalle(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+
+    if request.method == 'DELETE':
+        producto.delete()
+        return JsonResponse({'eliminado': True})
+
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({'error': 'Los datos del producto no tienen formato JSON válido.'}, status=400)
+
+    nombre = str(payload.get('nombre', producto.nombre)).strip()
+    categoria = str(payload.get('categoria', producto.categoria)).strip()
+    try:
+        precio = Decimal(str(payload.get('precio', producto.precio)))
+        cantidad = int(payload.get('cantidad', producto.cantidad))
+    except (InvalidOperation, TypeError, ValueError):
+        return JsonResponse({'error': 'El precio o la cantidad no son válidos.'}, status=400)
+    if not nombre or len(nombre) > 150 or not categoria or len(categoria) > 100:
+        return JsonResponse({'error': 'Completa el nombre y la categoría del producto.'}, status=400)
+    if not precio.is_finite() or precio < 0 or cantidad < 0:
+        return JsonResponse({'error': 'El precio y la cantidad deben ser valores positivos.'}, status=400)
+
+    Categoria.objects.get_or_create(nombre=categoria)
+    producto.nombre = nombre
+    producto.descripcion = str(payload.get('descripcion', producto.descripcion)).strip()
+    producto.categoria = categoria
+    producto.proveedor = str(payload.get('proveedor', producto.proveedor)).strip()[:150]
+    producto.precio = precio.quantize(Decimal('0.01'))
+    producto.cantidad = cantidad
+    producto.save()
+    return JsonResponse({'producto': {
+        'id': producto.pk,
+        'nombre': producto.nombre,
+        'descripcion': producto.descripcion,
+        'categoria': producto.categoria,
+        'proveedor': producto.proveedor,
+        'precio': str(producto.precio),
+        'cantidad': producto.cantidad,
+        'estado': producto.estado,
+    }})
+
+
+@require_http_methods(['GET', 'POST'])
 def movimientos_inventario_api(request, producto_id):
+    if request.method == 'GET':
+        producto = get_object_or_404(Producto, pk=producto_id)
+        return JsonResponse({'movimientos': [{
+            'id': movimiento.pk,
+            'tipo': movimiento.tipo,
+            'cantidad': movimiento.cantidad,
+            'motivo': movimiento.motivo,
+            'fecha': movimiento.fecha.isoformat(),
+        } for movimiento in producto.movimientos.all()]})
+
     producto = get_object_or_404(Producto, pk=producto_id)
     payload = _json_payload(request)
     if payload is None:

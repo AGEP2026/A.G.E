@@ -4,15 +4,13 @@ from . import view as views
 
 urlpatterns = [
     path('', views.A_G_E, name='A_G_E'),
-    path('login/', views.login, name='login'),
-    path('register/', views.register, name='register'),
-    path('recuperarCuenta/', views.recuperarCuenta, name='recuperarCuenta'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('configuracion/', views.configuracion, name='configuracion'),
     path('clientes/', views.clientes, name='clientes'),
     path('facturacion/', views.facturacion, name='facturacion'),
     path('empleados/', views.empleados, name='empleados'),
     path('inventario/', views.inventario, name='inventario'),
+    path('categorias/', views.categorias, name='categorias'),
     path('produccion/', views.produccion, name='produccion'),
     path('estadisticas/', views.estadisticas, name='estadisticas'),
     path('notificaciones/', views.notificaciones, name='notificaciones'),
@@ -35,8 +33,14 @@ urlpatterns = [
     path('aproducto/', views.aproducto, name='aproducto'),
     path('aorden/', views.aorden, name='agregar_orden'),
     path('api/clientes/', views.clientes_api, name='clientes_api'),
+    path('api/empleados/', views.empleados_api, name='empleados_api'),
+    path('api/proveedores/', views.proveedores_api, name='proveedores_api'),
+    path('api/categorias/', views.categorias_api, name='categorias_api'),
+    path('api/categorias/<int:categoria_id>/', views.categoria_api_detalle, name='categoria_api_detalle'),
     path('api/productos/', views.productos_api, name='productos_api'),
+    path('api/productos/<int:producto_id>/', views.producto_api_detalle, name='producto_api_detalle'),
     path('api/productos/<int:producto_id>/movimientos/', views.movimientos_inventario_api, name='movimientos_inventario_api'),
     path('api/ordenes/', views.ordenes_produccion_api, name='ordenes_produccion_api'),
     path('api/ordenes/<int:orden_id>/', views.orden_produccion_api_detalle, name='orden_produccion_api_detalle'),
+    path('proveedores/', views.proveedores, name='proveedores')
 ]
