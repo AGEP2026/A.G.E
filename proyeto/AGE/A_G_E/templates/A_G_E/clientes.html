@@ -6,11 +6,12 @@
     <title>Clientes</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'style.css' %}">
-    <script src="{% static 'script.js' %}" defer></script>
+    <script src="{% static 'script.js' %}?v=20261215-db" defer></script>
     <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body data-ver-cliente-url="{% url 'verclientes' %}">
+<body data-ver-cliente-url="{% url 'verclientes' %}"
+      data-clientes-api-url="{% url 'clientes_api' %}">
 <div class="contenedor">
     <h1 class="tit">Clientes</h1>
     <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
@@ -24,10 +25,11 @@
                     <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
                     <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
                     <li class="seleccionadoNav"><a href="#"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
-                    <li class="seleccionadoNav"><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
+                    <li><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
                     <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
                     <li><a href="{% url 'empleados' %}  "><i class="fa-solid fa-user-group"></i>Empleados</a></li>
                     <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li><a href="{% url 'categorias' %}"><i class="fa-solid fa-tags"></i>Categorías</a></li>
                     <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
                     <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
                     <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
@@ -36,31 +38,39 @@
             </nav>
         </div>
     </aside>
-    <div class="interaccion-cliente">
-        <div class="buscar-cliente">
-            <input type="search" placeholder="Buscar cliente"  id="buscador-clientes1">
-            <button>
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
+    <header class="pagina-modulo-encabezado">
+        <div>
+            <p class="pagina-modulo-eyebrow">Directorio comercial</p>
+            <h2>Gestiona tus clientes</h2>
+            <p>Consulta y administra la información de tus clientes.</p>
         </div>
-        <div class="btn-aniado">
-            <a href="{% url 'aclientes' %}"><input type="button" value="Añadir"></a>
+    </header>
+    <section class="directorio-modulo" aria-label="Directorio de clientes">
+        <div class="directorio-toolbar">
+            <label class="directorio-busqueda" for="buscador-clientes1">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Buscar por nombre, teléfono o ubicación" id="buscador-clientes1">
+            </label>
+            <a href="{% url 'aclientes' %}" class="directorio-agregar">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Agregar cliente
+            </a>
         </div>
-    </div>
-    <div class="contenedor-clientes">
-        <!-- Crear tabla de clientes -->
-        <table class="tabla-clientes" >
-            <thead>
-                <th>Nombre</th>
-                <th>Telefono</th>
-                <th> Ubicacion</th>
-                <!-- Columna de editar clientes -->
-                <th></th>
-                <!-- <hr id="lineaclientes"> -->
-            </thead>
-            <tbody id="clientes-body"></tbody>
-        </table>
-    </div>
+        <div class="contenedor-clientes">
+            <table class="tabla-clientes">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Correo electrónico</th>
+                        <th>Ubicación</th>
+                        <th><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody id="clientes-body"></tbody>
+            </table>
+        </div>
+    </section>
     
     
 </div>

@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 datos.productos.forEach(producto => {
                     inventario.set(String(producto.id), producto);
                     selector.add(new Option(
-                        `${producto.nombre} · Stock: ${producto.cantidad}`,
+                        `${String(producto.nombre).trim()} · Stock: ${producto.cantidad}`,
                         String(producto.id)
                     ));
                 });
@@ -361,6 +361,7 @@ document.addEventListener('DOMContentLoaded', function () {
         mostrarItems();
         actualizarRncComprobante();
         actualizarTotales();
+        cargarProductos();
     }
 
     const historial = document.querySelector('.historial-facturas[data-list-url]');

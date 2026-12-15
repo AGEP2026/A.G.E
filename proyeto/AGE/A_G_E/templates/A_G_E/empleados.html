@@ -6,11 +6,12 @@
     <title>Empleados</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'style.css' %}">
-    <script src="{% static 'script.js' %}" defer></script>
+    <script src="{% static 'script.js' %}?v=20261215-db" defer></script>
     <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body>
+<body data-ver-empleado-url="{% url 'verempleados' %}"
+      data-empleados-api-url="{% url 'empleados_api' %}">
 <div class="contenedor">
     <h1 class="tit">Empleados</h1>
     <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
@@ -24,10 +25,11 @@
                     <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
                     <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
                     <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
-                    <li class="seleccionadoNav"><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
+                    <li><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
                     <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
                     <li class="seleccionadoNav"><a href="#"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
                     <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li><a href="{% url 'categorias' %}"><i class="fa-solid fa-tags"></i>Categorías</a></li>
                     <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
                     <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
                     <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
@@ -37,33 +39,41 @@
         </div>
     </aside>
 
-   <div class="interaccion-cliente">
-        <div class="buscar-cliente">
-            <input type="search" placeholder="Buscar empleado" id="buscador-clientes1">
-            <button>
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
+   <header class="pagina-modulo-encabezado">
+        <div>
+            <p class="pagina-modulo-eyebrow">Equipo de trabajo</p>
+            <h2>Gestiona tus empleados</h2>
+            <p>Consulta y administra la información del personal de la empresa.</p>
         </div>
-        <div class="btn-aniado">
-            <a href="{% url 'aempleado' %}"><input type="button" value="Añadir"></a>
+    </header>
+   <section class="directorio-modulo" aria-label="Directorio de empleados">
+        <div class="directorio-toolbar">
+            <label class="directorio-busqueda" for="buscador-clientes1">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Buscar por nombre, ID, área o estado" id="buscador-clientes1">
+            </label>
+            <a href="{% url 'aempleado' %}" class="directorio-agregar">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Agregar empleado
+            </a>
         </div>
-    </div>
-        
-    <div class="contenedor-clientes">
-       
-        <!-- Tabla de Empleados -->
-        <table class="tabla-clientes">
-            <thead>
-               
-                <th>Nombre</th>
-                <th>ID</th>
-                <th>Area</th>
-                <th>Estado</th> 
-            </thead>
-            <tbody id="empleados-body">
-            </tbody>
-        </table>
-    </div>
+        <div class="contenedor-clientes">
+            <table class="tabla-clientes">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>ID</th>
+                        <th>Teléfono</th>
+                        <th>Correo electrónico</th>
+                        <th>Área</th>
+                        <th>Estado</th>
+                        <th><span class="sr-only">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody id="empleados-body"></tbody>
+            </table>
+        </div>
+    </section>
 </div>
 </body>
 </html>

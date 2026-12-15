@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorías</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="{% static 'script.js' %}" defer></script>
+    <script src="{% static 'categorias.js' %}" defer></script>
+    <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="contenedor pagina-proveedores">
+    <h1 class="tit">Categorías</h1>
+    <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false" aria-label="Abrir navegación">
+        <i class="fa-solid fa-bars menuoculto" aria-hidden="true"></i>
+    </button>
+    <aside id="navlateral" class="navlateral">
+        <div class="nav">
+            <nav aria-label="Navegación principal">
+                <ul>
+                    <img src="{% static 'image/logo_fondo_negro.png' %}" alt="Logo de la empresa" class="logonav" width="100">
+                    <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house"></i>Dashboard</a></li>
+                    <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
+                    <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
+                    <li><a href="{% url 'proveedores' %}"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
+                    <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
+                    <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
+                    <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li class="seleccionadoNav"><a href="{% url 'categorias' %}"><i class="fa-solid fa-tags"></i>Categorías</a></li>
+                    <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
+                    <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
+                    <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="proveedores-main" data-api-url="{% url 'categorias_api' %}">
+        {% csrf_token %}
+        <header class="proveedores-encabezado">
+            <div>
+                <p class="proveedores-eyebrow">Clasificación de productos</p>
+                <h2>Gestiona tus categorías</h2>
+                <p>Crea, consulta y organiza las categorías del inventario.</p>
+            </div>
+            <button type="button" class="proveedores-agregar" id="abrir-dialogo-categoria">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Agregar categoría
+            </button>
+        </header>
+
+        <section class="proveedores-panel" aria-label="Directorio de categorías">
+            <div class="proveedores-toolbar">
+                <label class="proveedores-busqueda" for="buscar-categorias">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscar-categorias" placeholder="Buscar categoría">
+                </label>
+                <p id="total-categorias" class="proveedores-total">Cargando categorías...</p>
+            </div>
+            <div class="proveedores-tabla-scroll">
+                <table class="proveedores-tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col"><span class="sr-only">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="categorias-body">
+                        <tr><td class="proveedores-vacio" colspan="2">Cargando categorías...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="dialogo-proveedor" id="dialogo-categoria" aria-labelledby="dialogo-categoria-titulo">
+        <div class="dialogo-proveedor__encabezado">
+            <h2 id="dialogo-categoria-titulo">Agregar categoría</h2>
+            <button type="button" class="dialogo-proveedor__cerrar-icono" data-cerrar-categoria aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form id="form-categoria">
+            <label for="categoria-nombre">Nombre</label>
+            <input id="categoria-nombre" name="nombre" type="text" maxlength="100" required>
+            <p id="error-categoria" class="proveedor-error" role="alert" hidden></p>
+            <div class="dialogo-proveedor__pie">
+                <button type="button" class="proveedor-boton-secundario" data-cerrar-categoria>Cancelar</button>
+                <button type="button" class="proveedor-boton-eliminar" id="abrir-eliminar-categoria" hidden>Eliminar</button>
+                <button type="submit" class="proveedor-boton-principal" id="guardar-categoria">Guardar categoría</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="dialogo-proveedor" id="dialogo-eliminar-categoria" aria-labelledby="titulo-eliminar-categoria">
+        <div class="dialogo-proveedor__encabezado">
+            <h2 id="titulo-eliminar-categoria">¿Eliminar categoría?</h2>
+        </div>
+        <p class="dialogo-eliminar-proveedor__mensaje">Se eliminará <strong id="nombre-categoria-eliminar"></strong>.</p>
+        <p id="error-eliminar-categoria" class="proveedor-error" role="alert" hidden></p>
+        <div class="dialogo-proveedor__pie">
+            <button type="button" class="proveedor-boton-secundario" data-cancelar-eliminar-categoria>Cancelar</button>
+            <button type="button" class="proveedor-boton-eliminar" id="confirmar-eliminar-categoria">Eliminar categoría</button>
+        </div>
+    </dialog>
+</div>
+</body>
+</html>

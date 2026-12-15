@@ -374,23 +374,26 @@ document.addEventListener('DOMContentLoaded', function () {
     const tasaInteres = document.getElementById('tasa-interes');
 
     function cargarProductos() {
-        
-        let productos = [];
-        try {
-            productos = JSON.parse(localStorage.getItem('productosAGE')) || [];
-        } catch (error) {
-            productos = [];
-        }
+        const contenedor = document.querySelector('.formulario[data-products-url]');
+        if (!contenedor) return;
 
-        productos.forEach(item => {
-            const nombre = item.nombre || item.name;
-            if (!nombre) return;
-            const opcion = document.createElement('option');
-            opcion.value = nombre;
-            opcion.textContent = nombre;
-            opcion.dataset.precio = item.precio || item.price || '';
-            producto.appendChild(opcion);
-        });
+        fetch(contenedor.dataset.productsUrl, { headers: { Accept: 'application/json' } })
+            .then(respuesta => respuesta.json())
+            .then(datos => {
+                producto.replaceChildren(new Option('Selecciona un producto', ''));
+                if (!Array.isArray(datos.productos)) return;
+                datos.productos.forEach(item => {
+                    const opcion = document.createElement('option');
+                    opcion.value = String(item.id);
+                    opcion.textContent = `${String(item.nombre).trim()} · Stock: ${item.cantidad}`;
+                    opcion.dataset.precio = item.precio || '';
+                    opcion.dataset.nombre = item.nombre || '';
+                    producto.appendChild(opcion);
+                });
+            })
+            .catch(() => {
+                producto.replaceChildren(new Option('No se pudieron cargar los productos', ''));
+            });
     }
 
     function actualizarTotales() {
@@ -1282,6 +1285,13 @@ document.addEventListener("DOMContentLoaded", function () {
 // --------------------------------------------- NOTIFICACIONES -----------------------------------------------------------------
 // Aqui se guardan y muestran las notificaciones
 const NOTIFICACIONES_KEY = 'notificacionesAGE';
+const NOTIFICACIONES_VACIADAS_KEY = 'notificacionesVaciadasInicial';
+
+// Limpia las notificaciones existentes una sola vez; las nuevas seguirán guardándose.
+if (localStorage.getItem(NOTIFICACIONES_VACIADAS_KEY) !== 'true') {
+    localStorage.removeItem(NOTIFICACIONES_KEY);
+    localStorage.setItem(NOTIFICACIONES_VACIADAS_KEY, 'true');
+}
 
 // Busca las notificaciones guardadas
 function leerNotificaciones() {
@@ -1369,14 +1379,17 @@ function textoTiempoNotificacion(fecha) {
 function mostrarNotificaciones() {
     const grupos = [
         document.querySelector('.tarjeta-grupo-hoy'),
-        document.querySelector('.tarjeta-grupo-ayer'),
-        document.querySelector('.tarjeta-grupo-semana')
+        document.querySelector('.tarjeta-grupo-semana'),
+        document.querySelector('.tarjeta-grupo-mes'),
+        document.querySelector('.tarjeta-grupo-ano')
     ];
     if (grupos.some(grupo => !grupo)) return;
 
     const hoy = new Date();
     const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
-    const inicioAyer = inicioHoy - 86400000;
+    const inicioSemana = inicioHoy - 7 * 86400000;
+    const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).getTime();
+    const inicioAno = new Date(hoy.getFullYear(), 0, 1).getTime();
     const metadatos = {
         inventario: { nombre: 'Inventario', avatar: 'icono-naranja', etiqueta: 'categoria-naranja', icono: 'fa-boxes-stacked' },
         empleados: { nombre: 'Empleados', avatar: 'icono-azul', etiqueta: 'categoria-azul', icono: 'fa-user-plus' },
@@ -1393,7 +1406,17 @@ function mostrarNotificaciones() {
     // Crea una tarjeta para cada notificacion y la pone en el grupo que corresponde
     notificaciones.forEach(notificacion => {
         const fecha = new Date(notificacion.fecha);
-        const grupo = fecha.getTime() >= inicioHoy ? grupos[0] : fecha.getTime() >= inicioAyer ? grupos[1] : grupos[2];
+        const marca = fecha.getTime();
+        const grupo = marca >= inicioHoy
+            ? grupos[0]
+            : marca >= inicioSemana
+                ? grupos[1]
+                : marca >= inicioMes
+                    ? grupos[2]
+                    : marca >= inicioAno
+                        ? grupos[3]
+                        : null;
+        if (!grupo) return;
         const datos = metadatos[notificacion.categoria] || metadatos.estadisticas;
         const tarjeta = document.createElement('div');
         tarjeta.className = `item-notificacion ${notificacion.leida ? 'leido' : 'no-leido'}`;
@@ -1461,6 +1484,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelector('.desplegable-filtro select')?.addEventListener('change', aplicarFiltrosNotificaciones);
     document.querySelector('.buscador-nf input')?.addEventListener('input', aplicarFiltrosNotificaciones);
+    document.getElementById('marcar-todo-leido')?.addEventListener('click', marcarTodoLeido);
     window.addEventListener('storage', function (event) {
         if (event.key === NOTIFICACIONES_KEY) {
             actualizarIndicadorNotificaciones();
@@ -1477,11 +1501,18 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!cuerpoTabla) return;
 
     let clientes = [];
-    try {
-        const guardados = JSON.parse(localStorage.getItem("clientes")) || [];
-        clientes = Array.isArray(guardados) ? guardados : [];
-    } catch (error) {
-        clientes = [];
+    const apiUrl = document.body.dataset.clientesApiUrl;
+
+    async function cargarClientes() {
+        try {
+            const respuesta = await fetch(apiUrl, { headers: { Accept: 'application/json' } });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudieron cargar los clientes.');
+            clientes = Array.isArray(datos.clientes) ? datos.clientes : [];
+        } catch (error) {
+            alert(error.message);
+        }
+        mostrarClientes();
     }
 
     function mostrarClientes() {
@@ -1490,21 +1521,22 @@ document.addEventListener("DOMContentLoaded", function () {
         clientes.filter(cliente => `${cliente.nombre} ${cliente.telefono} ${cliente.ubicacion}`.toLowerCase().includes(texto))
             .forEach(cliente => {
                 const fila = document.createElement("tr");
-                [cliente.nombre, cliente.telefono, cliente.ubicacion].forEach(valor => {
-                    const celda = document.createElement("th");
+                [cliente.nombre, cliente.telefono, cliente.correo, cliente.ubicacion].forEach(valor => {
+                    const celda = document.createElement("td");
                     celda.textContent = valor || "";
                     fila.appendChild(celda);
                 });
 
-                const celdaAcciones = document.createElement("th");
+                const celdaAcciones = document.createElement("td");
+                celdaAcciones.className = "directorio-acciones";
                 const botonVer = document.createElement("button");
-                botonVer.className = "btn-ver";
-                const enlaceVer = document.createElement("a");
-                enlaceVer.href = `${document.body.dataset.verClienteUrl}?id=${encodeURIComponent(cliente.id || "")}`;
-                const iconoVer = document.createElement("i");
-                iconoVer.className = "fa-regular fa-eye eye";
-                enlaceVer.appendChild(iconoVer);
-                botonVer.appendChild(enlaceVer);
+                botonVer.type = "button";
+                botonVer.className = "directorio-ver";
+                botonVer.setAttribute("aria-label", `Ver cliente ${cliente.nombre}`);
+                botonVer.addEventListener("click", () => {
+                    window.location.href = `${document.body.dataset.verClienteUrl}?id=${encodeURIComponent(cliente.id || "")}`;
+                });
+                botonVer.innerHTML = '<i class="fa-regular fa-eye" aria-hidden="true"></i>';
                 celdaAcciones.appendChild(botonVer);
                 fila.appendChild(celdaAcciones);
                 cuerpoTabla.appendChild(fila);
@@ -1512,7 +1544,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     buscadorClientes?.addEventListener("input", mostrarClientes);
-    mostrarClientes();
+    cargarClientes();
 });
 
 
@@ -1524,7 +1556,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!formularioEmpleado) return;
 
-    formularioEmpleado.addEventListener("submit", function (event) {
+    formularioEmpleado.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         // Obtener los datos del formulario
@@ -1542,18 +1574,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Obtener empleados guardados
-        let empleados = [];
-        try {
-             const guardados = JSON.parse(localStorage.getItem("empleados")) || [];
-            empleados = Array.isArray(guardados) ? guardados : [];
-        } catch (error) {
-            empleados = [];
-        }
-
-        // Crear nuevo empleado
         const nuevoEmpleado = {
-            id: `EMP-${String(empleados.length + 1).padStart(3, "0")}`,
             nombre: nombre,
             telefono: telefono,
             correo: correo,
@@ -1563,12 +1584,24 @@ document.addEventListener("DOMContentLoaded", function () {
             descripcion: descripcion,
             estado: "Activo"
         };
-
-        // Agregar empleado al array
-        empleados.push(nuevoEmpleado);
-
-        // Guardar nuevamente
-        localStorage.setItem("empleados", JSON.stringify(empleados));
+        const apiUrl = document.body.dataset.empleadosApiUrl;
+        const token = formularioEmpleado.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+        try {
+            const respuesta = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token || ''
+                },
+                body: JSON.stringify(nuevoEmpleado)
+            });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudo agregar el empleado.');
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
 
         alert("Empleado agregado correctamente");
 
@@ -1585,11 +1618,18 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!cuerpoTabla) return;
 
     let empleados = [];
-    try {
-        const guardados = JSON.parse(localStorage.getItem("empleados")) || [];
-        empleados = Array.isArray(guardados) ? guardados : [];
-    } catch (error) {
-        empleados = [];
+    const apiUrl = document.body.dataset.empleadosApiUrl;
+
+    async function cargarEmpleados() {
+        try {
+            const respuesta = await fetch(apiUrl, { headers: { Accept: 'application/json' } });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudieron cargar los empleados.');
+            empleados = Array.isArray(datos.empleados) ? datos.empleados : [];
+        } catch (error) {
+            alert(error.message);
+        }
+        mostrarEmpleados();
     }
 
     function mostrarEmpleados() {
@@ -1599,17 +1639,29 @@ document.addEventListener("DOMContentLoaded", function () {
             .filter(empleado => empleado && `${empleado.nombre} ${empleado.id} ${empleado.area} ${empleado.estado}`.toLowerCase().includes(texto))
             .forEach(empleado => {
                 const fila = document.createElement("tr");
-                [empleado.nombre, empleado.id, empleado.area, empleado.estado].forEach(valor => {
-                    const celda = document.createElement("th");
+                [empleado.nombre, empleado.id, empleado.telefono, empleado.correo, empleado.area, empleado.estado].forEach(valor => {
+                    const celda = document.createElement("td");
                     celda.textContent = valor || "";
                     fila.appendChild(celda);
                 });
+                const celdaAcciones = document.createElement("td");
+                celdaAcciones.className = "directorio-acciones";
+                const botonVer = document.createElement("button");
+                botonVer.type = "button";
+                botonVer.className = "directorio-ver";
+                botonVer.setAttribute("aria-label", `Ver empleado ${empleado.nombre}`);
+                botonVer.addEventListener("click", () => {
+                    window.location.href = `${document.body.dataset.verEmpleadoUrl}?id=${encodeURIComponent(empleado.id || "")}`;
+                });
+                botonVer.innerHTML = '<i class="fa-regular fa-eye" aria-hidden="true"></i>';
+                celdaAcciones.appendChild(botonVer);
+                fila.appendChild(celdaAcciones);
                 cuerpoTabla.appendChild(fila);
             });
     }
 
     buscadorEmpleados?.addEventListener("input", mostrarEmpleados);
-    mostrarEmpleados();
+    cargarEmpleados();
 });
 
 // Anadir Clientes
@@ -1619,7 +1671,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!formularioCliente) return;
 
-    formularioCliente.addEventListener("submit", function (event) {
+    formularioCliente.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         // Obtener los datos del formulario
@@ -1636,30 +1688,32 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Obtener clientes guardados
-        let clientes = [];
-        try {
-            const guardados = JSON.parse(localStorage.getItem("clientes")) || [];
-            clientes = Array.isArray(guardados) ? guardados : [];
-        } catch (error) {
-            clientes = [];
-        }
-
-        // Crear nuevo cliente
         const nuevoCliente = {
-            id: `CLI-${Date.now()}`,
             nombre: nombre,
             telefono: telefono,
             correo: correo,
             ubicacion: ubi,
             fechaRegistro: fecharegistro,
+            descripcion: document.getElementById("Descripcion-cliente").value.trim(),
         };
-
-        // Agregar cliente al array
-        clientes.push(nuevoCliente);
-
-        // Guardar nuevamente
-        localStorage.setItem("clientes", JSON.stringify(clientes));
+        const apiUrl = document.body.dataset.clientesApiUrl;
+        const token = formularioCliente.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+        try {
+            const respuesta = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token || ''
+                },
+                body: JSON.stringify(nuevoCliente)
+            });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudo agregar el cliente.');
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
         registrarNotificacion("clientes", "Cliente agregado", `${nombre} fue agregado al sistema.`);
 
         alert("Cliente agregado correctamente");
@@ -1676,47 +1730,123 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!botonEliminar) return;
 
     const esEmpleado = document.body.dataset.registroTipo === "empleado";
-    const claveRegistros = esEmpleado ? "empleados" : "clientes";
     const categoriaRegistro = esEmpleado ? "empleados" : "clientes";
     const tipoRegistro = esEmpleado ? "empleado" : "cliente";
     const registroId = new URLSearchParams(window.location.search).get("id");
-    let registros = [];
-    try {
-        const guardados = JSON.parse(localStorage.getItem(claveRegistros)) || [];
-        registros = Array.isArray(guardados) ? guardados : [];
-    } catch (error) {
-        registros = [];
+    const apiUrl = esEmpleado
+        ? document.body.dataset.empleadosApiUrl
+        : document.body.dataset.clientesApiUrl;
+    let registro = null;
+
+    async function cargarRegistro() {
+        try {
+            const respuesta = await fetch(apiUrl, { headers: { Accept: 'application/json' } });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudo cargar el registro.');
+            const registros = esEmpleado ? datos.empleados : datos.clientes;
+            registro = registros.find(item => String(item.id) === String(registroId));
+            if (!registro) throw new Error(`No se encontró el ${tipoRegistro} seleccionado.`);
+        } catch (error) {
+            botonEliminar.disabled = true;
+            alert(error.message);
+            window.location.href = document.body.dataset.listaUrl;
+            return;
+        }
+
+        document.getElementById("nombre").value = registro.nombre || "";
+        document.getElementById("telefono").value = registro.telefono || "";
+        document.getElementById("correo").value = registro.correo || "";
+        if (esEmpleado) {
+            document.getElementById("Identificacion").value = registro.identificacion || "";
+            document.getElementById("area").value = registro.area || "";
+            document.getElementById("Horario").value = registro.horario || "";
+        } else {
+            document.getElementById("ubi").value = registro.ubicacion || "";
+            document.getElementById("fecharegistro").value = registro.fechaRegistro || "";
+        }
+        document.getElementById("Descripcion-cliente").value = registro.descripcion || "";
     }
 
-    const registro = registros.find(item => item.id === registroId);
-    if (!registro) {
-        botonEliminar.disabled = true;
-        alert(`No se encontró el ${tipoRegistro} seleccionado.`);
+    const formularioDetalle = esEmpleado
+        ? document.getElementById("form-empleado-detalle")
+        : document.getElementById("form-cliente-detalle");
+    formularioDetalle?.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!registro) return;
+        const actualizado = {
+            id: registro.id,
+            nombre: document.getElementById("nombre").value.trim(),
+            telefono: document.getElementById("telefono").value.trim(),
+            correo: document.getElementById("correo").value.trim(),
+            descripcion: document.getElementById("Descripcion-cliente").value.trim(),
+        };
+        if (!actualizado.nombre || !actualizado.telefono || !actualizado.correo) {
+            alert("Completa los campos obligatorios.");
+            return;
+        }
+        if (esEmpleado) {
+            actualizado.identificacion = document.getElementById("Identificacion").value.trim();
+            actualizado.area = document.getElementById("area").value;
+            actualizado.horario = document.getElementById("Horario").value;
+            actualizado.estado = registro.estado || "Activo";
+        } else {
+            actualizado.ubicacion = document.getElementById("ubi").value.trim();
+            actualizado.fechaRegistro = document.getElementById("fecharegistro").value;
+        }
+        const token = formularioDetalle.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+        try {
+            const respuesta = await fetch(apiUrl, {
+                method: 'PATCH',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token || ''
+                },
+                body: JSON.stringify(actualizado)
+            });
+            const contenido = await respuesta.text();
+            let datos = {};
+            try {
+                datos = contenido ? JSON.parse(contenido) : {};
+            } catch (error) {
+                throw new Error(`El servidor no respondió en formato JSON (HTTP ${respuesta.status}).`);
+            }
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudo actualizar el registro.');
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
+        registrarNotificacion(categoriaRegistro, `${tipoRegistro[0].toUpperCase()}${tipoRegistro.slice(1)} actualizado`, `${actualizado.nombre} fue actualizado.`, "fa-pen-to-square");
+        alert(`${tipoRegistro[0].toUpperCase()}${tipoRegistro.slice(1)} actualizado correctamente`);
         window.location.href = document.body.dataset.listaUrl;
-        return;
-    }
+    });
 
-    document.getElementById("nombre").value = registro.nombre || "";
-    document.getElementById("telefono").value = registro.telefono || "";
-    document.getElementById("correo").value = registro.correo || "";
-    if (esEmpleado) {
-        document.getElementById("Identificacion").value = registro.identificacion || "";
-        document.getElementById("area").value = registro.area || "";
-        document.getElementById("Horario").value = registro.horario || "";
-    } else {
-        document.getElementById("ubi").value = registro.ubicacion || "";
-        document.getElementById("fecharegistro").value = registro.fechaRegistro || "";
-    }
-    document.getElementById("Descripcion-cliente").value = registro.descripcion || "";
-
-    // Evita que el boton borre el formulario antes de confirmar la accion
     botonEliminar.type = "button";
-    botonEliminar.addEventListener("click", function () {
+    botonEliminar.addEventListener("click", async function () {
+        if (!registro) return;
         if (!confirm(`¿Eliminar al ${tipoRegistro} ${registro.nombre}? Esta acción no se puede deshacer.`)) return;
-        localStorage.setItem(claveRegistros, JSON.stringify(registros.filter(item => item.id !== registroId)));
+        const token = formularioDetalle.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+        try {
+            const respuesta = await fetch(apiUrl, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token || ''
+                },
+                body: JSON.stringify({ id: registro.id })
+            });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || 'No se pudo eliminar el registro.');
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
         registrarNotificacion(categoriaRegistro, `${tipoRegistro[0].toUpperCase()}${tipoRegistro.slice(1)} eliminado`, `${registro.nombre} fue eliminado del sistema.`, "fa-trash-can");
         window.location.href = document.body.dataset.listaUrl;
     });
+
+    cargarRegistro();
 });
 
 function crearCostosProduccionPorProducto(ordenes) {
@@ -1973,10 +2103,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const dialogoProducto = document.getElementById('dialogo-producto');
     const dialogoEliminar = document.getElementById('dialogo-eliminar');
     let productoPendienteEliminar = null;
+    let productoActual = null;
 
     // Muestra los detalles del producto en un diálogo en lugar de usar dialog
     function mostrarDetalleProducto(producto) {
         if (!dialogoProducto) return;
+        productoActual = producto;
 
         const cantidad = Number(producto.cantidad) || 0;
         const estado = cantidad <= 0 ? 'Agotado' : cantidad <= 10 ? 'Bajo stock' : 'Disponible';
@@ -2030,60 +2162,43 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function actualizarOpciones(form, productos) {
-        const campos = [
-            {
-                campo: 'categoria',
-                select: document.getElementById('categoria-existente'),
-                datalist: document.getElementById('categorias-disponibles'),
-                key: CATEGORIAS_KEY,
-                propiedad: 'categoria',
-                etiqueta: 'Elegir categoría existente'
-            },
-            {
-                campo: 'proveedor',
-                select: document.getElementById('proveedor-existente'),
-                datalist: document.getElementById('proveedores-disponibles'),
-                key: PROVEEDORES_KEY,
-                propiedad: 'proveedor',
-                etiqueta: 'Elegir proveedor existente'
-            }
-        ];
+        const categoriasUrl = document.body.dataset.categoriasApiUrl;
+        if (categoriasUrl) {
+            fetch(categoriasUrl, { headers: { Accept: 'application/json' } })
+                .then(respuesta => respuesta.json())
+                .then(datos => {
+                    if (!Array.isArray(datos.categorias)) return;
+                    const select = document.getElementById('categoria-existente');
+                    select.textContent = '';
+                    select.add(new Option('Elegir categoría existente', ''));
+                    datos.categorias.forEach(categoria => {
+                        const opcion = document.createElement('option');
+                        opcion.value = categoria.nombre;
+                        opcion.textContent = categoria.nombre;
+                        select.appendChild(opcion);
+                    });
+                })
+                .catch(() => {});
+        }
 
-        campos.forEach(configuracion => {
-            const opciones = [...new Set([
-                ...leerLista(configuracion.key),
-                ...productos.map(producto => producto[configuracion.propiedad]).filter(Boolean)
-            ])].sort((a, b) => a.localeCompare(b, 'es'));
-            const select = configuracion.select;
-            const datalist = configuracion.datalist;
-            const campo = form.elements[configuracion.campo];
-
-            select.textContent = '';
-            const opcionInicial = document.createElement('option');
-            opcionInicial.value = '';
-            opcionInicial.textContent = configuracion.etiqueta;
-            select.appendChild(opcionInicial);
-            datalist.textContent = '';
-
-            opciones.forEach(valor => {
-                const opcion = document.createElement('option');
-                opcion.value = valor;
-                opcion.textContent = valor;
-                select.appendChild(opcion);
-
-                const sugerencia = document.createElement('option');
-                sugerencia.value = valor;
-                datalist.appendChild(sugerencia);
-            });
-
-            select.value = opciones.includes(campo.value) ? campo.value : '';
-            select.addEventListener('change', () => {
-                campo.value = select.value;
-            });
-            campo.addEventListener('input', () => {
-                if (campo.value !== select.value) select.value = '';
-            });
-        });
+        const proveedoresUrl = document.body.dataset.proveedoresApiUrl;
+        if (proveedoresUrl) {
+            fetch(proveedoresUrl, { headers: { Accept: 'application/json' } })
+                .then(respuesta => respuesta.json())
+                .then(datos => {
+                    if (!Array.isArray(datos.proveedores)) return;
+                    const select = document.getElementById('proveedor-existente');
+                    select.textContent = '';
+                    select.add(new Option('Elegir proveedor existente', ''));
+                    datos.proveedores.forEach(proveedor => {
+                        const opcion = document.createElement('option');
+                        opcion.value = proveedor.nombre;
+                        opcion.textContent = proveedor.nombre;
+                        select.appendChild(opcion);
+                    });
+                })
+                .catch(() => {});
+        }
     }
 
     function siguienteCodigo(productos) {
@@ -2095,10 +2210,29 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // TABLA Y BUSQUEDA: filtra productos, actualiza indicadores y dibuja las filas.
-    function mostrarInventario() {
+    async function mostrarInventario() {
         if (!cuerpoInventario) return;
 
-        const productos = leerProductos();
+        let productos = [];
+        const apiUrl = document.body.dataset.productosApiUrl;
+        if (apiUrl) {
+            try {
+                const respuesta = await fetch(apiUrl, { headers: { Accept: 'application/json' } });
+                const datos = await respuesta.json();
+                if (respuesta.ok && Array.isArray(datos.productos)) {
+                    productos = datos.productos.map(producto => ({
+                        ...producto,
+                        id: String(producto.id),
+                        codigo: `PRD-${String(producto.id).padStart(4, '0')}`,
+                    }));
+                    guardarProductos(productos);
+                }
+            } catch (error) {
+                productos = leerProductos();
+            }
+        } else {
+            productos = leerProductos();
+        }
         const termino = busqueda.value.trim().toLowerCase();
         const filtrados = productos.filter(producto =>
             `${producto.codigo} ${producto.nombre} ${producto.categoria} ${producto.proveedor || ''} ${producto.descripcion || ''}`
@@ -2118,7 +2252,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('porcentaje-disponible').textContent = porcentaje(productos.length - agotados - bajoStock);
         document.getElementById('porcentaje-agotado').textContent = porcentaje(agotados);
         document.getElementById('porcentaje-bajo-stock').textContent = porcentaje(bajoStock);
-        document.getElementById('titulo-tabla-productos').textContent = `Productos (${productos.length})`;
+        document.getElementById('productos-total').textContent =
+            `${productos.length} ${productos.length === 1 ? 'producto' : 'productos'}`;
         cuerpoInventario.textContent = '';
 
         if (!filtrados.length) {
@@ -2152,7 +2287,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (indice === 3) celda.className = cantidad <= 0 ? 'stock-agotado' : cantidad <= 10 ? 'stock-bajo' : 'stock-disponible';
                 if (indice === 6) {
                     const etiqueta = document.createElement('div');
-                    etiqueta.className = cantidad <= 0 ? 'agotado' : cantidad <= 10 ? 'bajo-stock' : 'disponible';
+                    etiqueta.className = `estado-inventario ${cantidad <= 0 ? 'estado-agotado' : cantidad <= 10 ? 'estado-bajo-stock' : 'estado-disponible'}`;
                     etiqueta.textContent = estado;
                     celda.textContent = '';
                     celda.appendChild(etiqueta);
@@ -2163,8 +2298,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const acciones = document.createElement('td');
             acciones.innerHTML = `<div class="acciones">
                 <button type="button" class="btn-accion btn-verr" data-accion="ver" aria-label="Ver producto"><i class="fa-regular fa-eye"></i></button>
-                <button type="button" class="btn-accion btn-editar" data-accion="editar" aria-label="Editar producto"><i class="fa-regular fa-pen-to-square"></i></button>
-                <button type="button" class="btn-accion btn-eliminar" data-accion="eliminar" aria-label="Eliminar producto"><i class="fa-regular fa-trash-can"></i></button>
             </div>`;
             fila.dataset.id = producto.id;
             fila.appendChild(acciones);
@@ -2181,7 +2314,7 @@ document.addEventListener('DOMContentLoaded', function () {
         actualizarOpciones(formulario, productos);
 
         if (productoEdicion) {
-            ['nombre', 'descripcion', 'categoria', 'proveedor', 'precio', 'cantidad'].forEach(campo => {
+            ['nombre', 'descripcion', 'precio', 'cantidad'].forEach(campo => {
                 formulario.elements[campo].value = productoEdicion[campo] ?? '';
             });
             document.getElementById('categoria-existente').value = productoEdicion.categoria;
@@ -2190,43 +2323,73 @@ document.addEventListener('DOMContentLoaded', function () {
             document.querySelector('.tit').textContent = 'Editar Producto';
         }
 
-        formulario.addEventListener('submit', function (event) {
+        formulario.addEventListener('submit', async function (event) {
             event.preventDefault();
             const datos = new FormData(formulario);
             const producto = {
-                id: productoEdicion?.id || `PRD-${Date.now()}`,
-                codigo: productoEdicion?.codigo || siguienteCodigo(productos),
                 nombre: datos.get('nombre').trim(),
                 descripcion: datos.get('descripcion').trim(),
-                categoria: datos.get('categoria').trim(),
+                categoria: document.getElementById('categoria-existente').value,
                 precio: Number(datos.get('precio')),
                 cantidad: Number(datos.get('cantidad')),
-                proveedor: datos.get('proveedor').trim()
+                proveedor: document.getElementById('proveedor-existente').value
             };
+            if (!producto.categoria) {
+                alert('Selecciona una categoría.');
+                return;
+            }
+            const apiUrl = document.body.dataset.productosApiUrl;
+            const categoriasUrl = document.body.dataset.categoriasApiUrl;
+            const token = formulario.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+            const esEdicion = Boolean(productoEdicion);
+            const url = esEdicion
+                ? `${apiUrl}${encodeURIComponent(String(productoEdicion.id))}/`
+                : apiUrl;
 
-            const nuevosProductos = productoEdicion
-                ? productos.map(item => item.id === productoEdicion.id ? producto : item)
-                : [...productos, producto];
-            const categorias = [
-                ...leerLista(CATEGORIAS_KEY),
-                ...productos.map(item => item.categoria),
-                producto.categoria
-            ];
-            const proveedores = [
-                ...leerLista(PROVEEDORES_KEY),
-                ...productos.map(item => item.proveedor),
-                producto.proveedor
-            ].filter(Boolean);
-            const cantidadEntrada = productoEdicion
-                ? Math.max(producto.cantidad - (Number(productoEdicion.cantidad) || 0), 0)
-                : producto.cantidad;
             try {
-                if (cantidadEntrada > 0) registrarMovimientoInventario('entrada', cantidadEntrada);
-                guardarProductos(nuevosProductos);
-                guardarLista(CATEGORIAS_KEY, categorias);
-                guardarLista(PROVEEDORES_KEY, proveedores);
+                if (categoriasUrl && producto.categoria) {
+                    const categoriaRespuesta = await fetch(categoriasUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': token || ''
+                        },
+                        body: JSON.stringify({ nombre: producto.categoria })
+                    });
+                    const categoriaContenido = await categoriaRespuesta.text();
+                    let categoriaDatos = {};
+                    try {
+                        categoriaDatos = categoriaContenido ? JSON.parse(categoriaContenido) : {};
+                    } catch (error) {
+                        throw new Error(`No se pudo validar la categoría (HTTP ${categoriaRespuesta.status}).`);
+                    }
+                    if (!categoriaRespuesta.ok) {
+                        throw new Error(categoriaDatos.error || 'No se pudo guardar la categoría.');
+                    }
+                }
+
+                const respuesta = await fetch(url, {
+                    method: esEdicion ? 'PATCH' : 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': token || ''
+                    },
+                    body: JSON.stringify(producto)
+                });
+                const contenido = await respuesta.text();
+                let datosRespuesta = {};
+                try {
+                    datosRespuesta = contenido ? JSON.parse(contenido) : {};
+                } catch (error) {
+                    throw new Error(`El servidor no respondió en formato JSON (HTTP ${respuesta.status}).`);
+                }
+                if (!respuesta.ok) {
+                    throw new Error(datosRespuesta.error || 'No se pudo guardar el producto.');
+                }
             } catch (error) {
-                alert(`No se pudo guardar el producto y sus opciones: ${error.message}`);
+                alert(error.message);
                 return;
             }
             registrarNotificacion(
@@ -2268,6 +2431,20 @@ document.addEventListener('DOMContentLoaded', function () {
             boton.addEventListener('click', () => dialogoProducto.close());
         });
 
+        document.getElementById('editar-producto-desde-detalle')?.addEventListener('click', function () {
+            if (!productoActual) return;
+            window.location.href = `${document.body.dataset.productoUrl}?editar=${encodeURIComponent(productoActual.id)}`;
+        });
+
+        document.getElementById('eliminar-producto-desde-detalle')?.addEventListener('click', function () {
+            if (!productoActual) return;
+            productoPendienteEliminar = productoActual;
+            document.getElementById('nombre-producto-eliminar').textContent =
+                productoActual.nombre || 'este producto';
+            dialogoProducto.close();
+            dialogoEliminar?.showModal();
+        });
+
         dialogoProducto?.addEventListener('click', function (event) {
             if (event.target === dialogoProducto) dialogoProducto.close();
         });
@@ -2283,15 +2460,48 @@ document.addEventListener('DOMContentLoaded', function () {
             boton.addEventListener('click', () => dialogoEliminar.close());
         });
 
-        dialogoEliminar?.querySelector('[data-confirmar-eliminar]')?.addEventListener('click', function () {
+        dialogoEliminar?.querySelector('[data-confirmar-eliminar]')?.addEventListener('click', async function () {
             if (!productoPendienteEliminar) return;
 
             const idProducto = productoPendienteEliminar.id;
+            const apiUrl = document.body.dataset.productosApiUrl;
+            const token = document.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+
+            try {
+                const respuesta = await fetch(apiUrl, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': token || ''
+                    },
+                    body: JSON.stringify({ id: idProducto })
+                });
+                const contenido = await respuesta.text();
+                let datos = {};
+                try {
+                    datos = contenido ? JSON.parse(contenido) : {};
+                } catch (error) {
+                    throw new Error(`El servidor no respondió en formato JSON (HTTP ${respuesta.status}).`);
+                }
+                if (!respuesta.ok) {
+                    throw new Error(datos.error || 'No se pudo eliminar el producto.');
+                }
+            } catch (error) {
+                alert(error.message);
+                return;
+            }
+
             guardarProductos(leerProductos().filter(item => item.id !== idProducto));
-            registrarNotificacion('inventario', 'Producto eliminado', `${productoPendienteEliminar.nombre} fue eliminado del inventario.`, 'fa-trash-can');
+            registrarNotificacion(
+                'inventario',
+                'Producto eliminado',
+                `${productoPendienteEliminar.nombre} fue eliminado del inventario.`,
+                'fa-trash-can'
+            );
             productoPendienteEliminar = null;
             dialogoEliminar.close();
-            mostrarInventario();
+            await mostrarInventario();
         });
 
         dialogoEliminar?.addEventListener('click', function (event) {
@@ -2418,6 +2628,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const pagina = document.querySelector(".contenido-inventario[data-facturas-url]");
   const errorGrafico = document.getElementById("error-grafico-inventario");
   let facturas = [];
+  let movimientos = [];
   const aISO = fecha => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
 
   function obtenerPeriodo(periodo) {
@@ -2462,10 +2673,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function leerMovimientos() {
-    const movimientos = JSON.parse(localStorage.getItem(INVENTARIO_MOVIMIENTOS_KEY) || "[]");
-    if (!Array.isArray(movimientos)) {
-      throw new Error("El historial de movimientos de inventario no tiene un formato válido.");
-    }
     return movimientos;
   }
 
@@ -2529,14 +2736,14 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       leerMovimientos().forEach(movimiento => {
         if (!movimiento || movimiento.tipo !== "entrada") return;
-        const indice = periodo.indiceDeFecha(movimiento.fecha);
+        const indice = periodo.indiceDeFecha(String(movimiento.fecha).slice(0, 10));
         const cantidad = Number(movimiento.cantidad);
         if (indice >= 0 && indice < entradas.length && Number.isFinite(cantidad) && cantidad > 0) {
           entradas[indice] += cantidad;
         }
       });
       facturas.forEach(factura => {
-        const indice = periodo.indiceDeFecha(factura.fecha);
+        const indice = periodo.indiceDeFecha(String(factura.fecha).slice(0, 10));
         if (indice < 0 || indice >= salidas.length) return;
         (Array.isArray(factura.items) ? factura.items : []).forEach(item => {
           const cantidad = Number(item.cantidad);
@@ -2555,6 +2762,37 @@ document.addEventListener("DOMContentLoaded", function () {
     graficoES.data.datasets[0].data = entradas;
     graficoES.data.datasets[1].data = salidas;
     graficoES.update();
+  }
+
+  async function cargarMovimientos() {
+    if (!pagina) return;
+    try {
+      const respuesta = await fetch(pagina.dataset.movimientosUrl, {
+        headers: { Accept: 'application/json' }
+      });
+      if (!respuesta.ok) throw new Error("No se pudieron cargar los productos.");
+      const datos = await respuesta.json();
+      if (!Array.isArray(datos.productos)) throw new Error("La respuesta de productos no tiene el formato esperado.");
+
+      const historiales = await Promise.all(datos.productos.map(async producto => {
+        const respuestaMovimientos = await fetch(
+          `${pagina.dataset.movimientosUrl}${producto.id}/movimientos/`,
+          { headers: { Accept: 'application/json' } }
+        );
+        if (!respuestaMovimientos.ok) return [];
+        const datosMovimientos = await respuestaMovimientos.json();
+        return Array.isArray(datosMovimientos.movimientos) ? datosMovimientos.movimientos : [];
+      }));
+      movimientos = historiales.flat();
+    } catch (error) {
+      movimientos = [];
+      if (errorGrafico) {
+        errorGrafico.textContent = `No se pudieron cargar los movimientos: ${error.message}`;
+        errorGrafico.hidden = false;
+      }
+      console.error(error);
+    }
+    actualizarGraficoES();
   }
 
   async function cargarFacturas() {
@@ -2592,6 +2830,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!document.hidden) cargarFacturas();
   });
   actualizarGraficoES();
+  cargarMovimientos();
   cargarFacturas();
 });
 
@@ -2708,6 +2947,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const informacion = lista.parentElement;
     const mensaje = informacion.querySelector(".mensaje-grafica-vacia");
     const hayDatos = elementos.some(elemento => elemento.valor !== 0);
+    const total = elementos.reduce((suma, elemento) => suma + elemento.valor, 0);
     lista.replaceChildren();
     elementos.forEach(elemento => {
       const fila = document.createElement("li");
@@ -2721,7 +2961,10 @@ document.addEventListener("DOMContentLoaded", function () {
       nombre.className = "info-grafica-nombre";
       nombre.textContent = elemento.nombre;
       valor.className = "info-grafica-valor";
-      valor.textContent = formatoMoneda.format(elemento.valor);
+      const porcentaje = total > 0
+        ? Math.round((elemento.valor / total) * 100)
+        : 0;
+      valor.textContent = `${porcentaje}%`;
       etiqueta.append(indicador, nombre);
       fila.append(etiqueta, valor);
       lista.appendChild(fila);
@@ -2791,7 +3034,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const facturasVPCA = facturas.filter(factura => factura.fecha >= rangoVPCA.inicio && factura.fecha <= rangoVPCA.fin);
     const ventasPorFecha = Array(rangoVG.etiquetas.length).fill(0);
     const gananciasPorFecha = Array(rangoVG.etiquetas.length).fill(0);
-    const ventasPorCanal = new Map();
+    const ventasPorEstado = new Map([
+      ["Pagada", 0],
+      ["Pendiente", 0]
+    ]);
     const ventasPorCategoria = new Map();
     const costosProduccion = crearCostosProduccionPorProducto(leerLista("ordenesProduccionAGE"));
     const productos = leerLista("productosAGE");
@@ -2812,8 +3058,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     facturasVPC.forEach(factura => {
-      const canal = String(factura.canalVenta || factura.canal || factura.origen || "Venta directa");
-      ventasPorCanal.set(canal, (ventasPorCanal.get(canal) || 0) + (Number(factura.total) || 0));
+      const estado = String(factura.estado || "").trim();
+      if (ventasPorEstado.has(estado)) {
+        ventasPorEstado.set(estado, (ventasPorEstado.get(estado) || 0) + (Number(factura.total) || 0));
+      }
     });
 
     facturasVPCA.forEach(factura => {
@@ -2827,7 +3075,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     graficoVG.data.labels = rangoVG.etiquetas;
     graficoVG.data.datasets[0].data = ventasPorFecha;
-    graficoVG.data.datasets[1].data = gananciasPorFecha;
     graficoVG.update();
 
     const actualizarPastel = (grafico, datos, lista, mensajeVacio) => {
@@ -2845,7 +3092,7 @@ document.addEventListener("DOMContentLoaded", function () {
         color: coloresGrafica[indice]
       })), mensajeVacio);
     };
-    actualizarPastel(graficoVPC, ventasPorCanal, informacionVPC, "No hay ventas para mostrar");
+    actualizarPastel(graficoVPC, ventasPorEstado, informacionVPC, "No hay facturas para mostrar");
     actualizarPastel(graficoVPCA, ventasPorCategoria, informacionVPCA, "No hay productos para mostrar");
   }
 
@@ -2862,14 +3109,6 @@ document.addEventListener("DOMContentLoaded", function () {
           borderWidth: 1,
           borderRadius: 4
         },
-        {
-          label: "Ganancias netas",
-          data: [],
-          backgroundColor: "rgba(16, 185, 129, 0.75)",
-          borderColor: "rgba(16, 185, 129, 1)",
-          borderWidth: 1,
-          borderRadius: 4
-        }
       ]
     },
     options: {

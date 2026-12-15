@@ -1,3 +1,4 @@
+// CRUD visual de proveedores agregado al directorio comercial.
 document.addEventListener('DOMContentLoaded', function () {
     const pagina = document.querySelector('.proveedores-main');
     const tabla = document.getElementById('proveedores-body');
@@ -53,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const fila = document.createElement('tr');
         const celda = document.createElement('td');
         celda.className = 'proveedores-vacio';
-        celda.colSpan = 4;
+        celda.colSpan = 5;
         celda.textContent = mensaje;
         fila.appendChild(celda);
         tabla.appendChild(fila);
@@ -62,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function mostrarProveedores() {
         const termino = buscador.value.trim().toLocaleLowerCase('es');
         const filtrados = proveedores.filter(proveedor =>
-            `${proveedor.nombre} ${proveedor.direccion} ${proveedor.correo}`
+            `${proveedor.nombre} ${proveedor.telefono} ${proveedor.direccion} ${proveedor.correo}`
                 .toLocaleLowerCase('es')
                 .includes(termino)
         );
@@ -78,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         filtrados.forEach(proveedor => {
             const fila = document.createElement('tr');
-            [proveedor.nombre, proveedor.direccion, proveedor.correo].forEach(valor => {
+            [proveedor.nombre, proveedor.telefono || '', proveedor.direccion, proveedor.correo].forEach(valor => {
                 const celda = document.createElement('td');
                 celda.textContent = valor;
                 fila.appendChild(celda);
@@ -120,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function mostrarDetalle(proveedor) {
         proveedorActual = proveedor;
         document.getElementById('detalle-proveedor-nombre').textContent = proveedor.nombre;
+        document.getElementById('detalle-proveedor-telefono').textContent = proveedor.telefono || 'Sin teléfono';
         document.getElementById('detalle-proveedor-direccion').textContent = proveedor.direccion;
         document.getElementById('detalle-proveedor-correo').textContent = proveedor.correo;
         dialogoDetalle.showModal();
@@ -129,6 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
         proveedorEnEdicion = proveedor || null;
         formulario.reset();
         formulario.elements.nombre.value = proveedor?.nombre || '';
+        formulario.elements.telefono.value = proveedor?.telefono || '';
         formulario.elements.direccion.value = proveedor?.direccion || '';
         formulario.elements.correo.value = proveedor?.correo || '';
         errorFormulario.hidden = true;
@@ -179,9 +182,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const token = formulario.elements.csrfmiddlewaretoken.value;
 
         try {
-            await solicitar(`${apiUrl}${proveedor.id}/`, {
+            await solicitar(apiUrl, {
                 method: 'DELETE',
-                headers: { 'X-CSRFToken': token }
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token
+                },
+                body: JSON.stringify({ id: proveedor.id })
             });
             if (proveedorActual?.id === proveedor.id) {
                 proveedorActual = null;
@@ -204,10 +211,14 @@ document.addEventListener('DOMContentLoaded', function () {
         botonGuardar.disabled = true;
         const payload = {
             nombre: formulario.elements.nombre.value.trim(),
+            telefono: formulario.elements.telefono.value.trim(),
             direccion: formulario.elements.direccion.value.trim(),
             correo: formulario.elements.correo.value.trim()
         };
         const token = formulario.elements.csrfmiddlewaretoken.value;
+        if (proveedorEnEdicion) {
+            payload.id = proveedorEnEdicion.id;
+        }
         const opciones = {
             method: proveedorEnEdicion ? 'PATCH' : 'POST',
             headers: {
@@ -216,9 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             body: JSON.stringify(payload)
         };
-        const url = proveedorEnEdicion
-            ? `${apiUrl}${proveedorEnEdicion.id}/`
-            : apiUrl;
+        const url = apiUrl;
 
         try {
             const datos = await solicitar(url, opciones);

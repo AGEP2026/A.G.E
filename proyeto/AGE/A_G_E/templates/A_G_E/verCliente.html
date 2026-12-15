@@ -6,11 +6,12 @@
     <title>Ver Cliente</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'style.css' %}">
-    <script src="{% static 'script.js' %}" defer></script>
+    <script src="{% static 'script.js' %}?v=20261215-db" defer></script>
     <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body data-registro-tipo="cliente" data-lista-url="{% url 'clientes' %}">
+<body data-registro-tipo="cliente" data-lista-url="{% url 'clientes' %}"
+      data-clientes-api-url="{% url 'clientes_api' %}">
 <div class="contenedor">
     <h1 class="tit">Clientes</h1>
     <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
@@ -24,10 +25,11 @@
                     <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
                     <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
                     <li class="seleccionadoNav"><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
-                    <li class="seleccionadoNav"><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
+                    <li><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
                     <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
                     <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
                     <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li><a href="{% url 'categorias' %}"><i class="fa-solid fa-tags"></i>Categorías</a></li>
                     <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
                     <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
                     <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
@@ -36,35 +38,44 @@
             </nav>
         </div>
   </aside>
-    <section class="agregar-cliente">
-        <form>
-    
-            <label for="nombre">Nombre cliente:</label>
-            <input type="text" id="nombre" required>
-    
-            <label for="telefono">Teléfono:</label>
-            <input type="tel" id="telefono" required>
-    
-            <label for="correo">Correo electrónico:</label>
-            <input type="email" id="correo" required>
-    
-    
-            <label for="ubi">Ubicacion:</label>
-            <input type="text" id="ubi">
-    
-            <label for="fecharegistro">Fecha de Registro:</label>
-            <input type="date" id="fecharegistro">
-    
-            <textarea name="Descripcion" id="Descripcion-cliente" placeholder="Agregar descripcion"></textarea>
-    
-    
-            
-            <input type="button" value="Eliminar" id="eliminarclientebtn">
-    
-        </form>
-        <img src="{% static 'image/sinfoto.jpg' %}" alt="Agregar imagen cliente" id="imagen-AniadirCliente" >
-        <a href="{% url 'clientes' %}" id="regresar-clientes"><</a>
-    </section>
+    <main class="registro-main">
+        <section class="registro-panel">
+            <header class="registro-encabezado">
+                <div>
+                    <p class="registro-eyebrow">Directorio comercial</p>
+                    <h2>Detalle del cliente</h2>
+                </div>
+                <a href="{% url 'clientes' %}" class="registro-cerrar" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></a>
+            </header>
+            <form id="form-cliente-detalle" class="registro-formulario">
+                {% csrf_token %}
+                <div class="registro-campos">
+                    <label for="nombre">Nombre cliente
+                        <input type="text" id="nombre" required>
+                    </label>
+                    <label for="telefono">Teléfono
+                        <input type="tel" id="telefono" required>
+                    </label>
+                    <label for="correo">Correo electrónico
+                        <input type="email" id="correo" required>
+                    </label>
+                    <label for="ubi">Ubicación
+                        <input type="text" id="ubi">
+                    </label>
+                    <label for="fecharegistro">Fecha de registro
+                        <input type="date" id="fecharegistro">
+                    </label>
+                    <label for="Descripcion-cliente" class="registro-campo-ancho">Descripción
+                        <textarea name="Descripcion" id="Descripcion-cliente" placeholder="Agregar descripción"></textarea>
+                    </label>
+                </div>
+                <div class="registro-acciones">
+                    <input type="button" value="Eliminar" id="eliminarclientebtn" class="registro-eliminar">
+                    <input type="submit" value="Guardar cambios" id="guardarclientebtn" class="registro-principal">
+                </div>
+            </form>
+        </section>
+    </main>
 </div>
 </body>
 </html>

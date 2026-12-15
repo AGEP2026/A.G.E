@@ -25,10 +25,11 @@
                     <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
                     <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
                     <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
-                    <li class="seleccionadoNav"><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
+                    <li><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
                     <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
                     <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
                     <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+                    <li><a href="{% url 'categorias' %}"><i class="fa-solid fa-tags"></i>Categorías</a></li>
                     <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
                     <li class="seleccionadoNav"><a href="#"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
                     <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
@@ -38,20 +39,11 @@
         </div>
     </aside>
     <main class="contenido-estadisticas" data-facturas-url="{% url 'facturas_api' %}">
-        <a href="{% url 'notificaciones' %}"><i class="fa-regular fa-bell campana"></i></a>
-        <div class="topbar">
-            <div class="buscador">
-                <input type="search" placeholder="Buscar producto, codigo, categoria...">
-                <button>
-                <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-            </div>
-        </div>
-
-        <section class="encabezado">
-            <div class="titulo-encabezado-es">
-                <i class="fa-solid fa-chart-bar"></i>
-                <span>Resumen general del rendimiento y actividad de la empresa</span>
+        <section class="encabezado pagina-intro">
+            <div>
+                <p class="estadisticas-eyebrow">Análisis del negocio</p>
+                <h2>Estadísticas generales</h2>
+                <p>Revisa el rendimiento, las ventas y la actividad general de la empresa.</p>
             </div>
         </section>
 
@@ -152,7 +144,7 @@
 
         <section class="graficas">
             <div class="graficoVG">
-                <h2>Ventas y Ganancias</h2>
+                <h2>Ventas</h2>
                 <select class="tiempoVG">
                     <option value="dia">Este día</option>
                     <option value="semana">Esta semana</option>
@@ -162,7 +154,6 @@
 
                 <ul class="ES">
                     <li class="entrada">Ventas</li>
-                    <li class="salida">Ganancias netas</li>
                 </ul>
                 <div class="contenedor-grafica">
                     <canvas id="graficoVG"></canvas>
@@ -171,7 +162,7 @@
 
             
             <div class="graficoVPC">
-                <h2>Ventas por Canal</h2>
+                <h2>Estado de Factura</h2>
                 <select class="tiempoVPC">
                     <option value="dia">Este día</option>
                     <option value="semana">Esta semana</option>
@@ -185,7 +176,7 @@
                     </div>
                     <div class="informacion-grafica">
                         <ul id="informacionVPC" class="lista-info-grafica"></ul>
-                        <p class="mensaje-grafica-vacia" hidden>No hay ventas para mostrar</p>
+                        <p class="mensaje-grafica-vacia" hidden>No hay facturas para mostrar</p>
                     </div>
                 </div>
             </div>
