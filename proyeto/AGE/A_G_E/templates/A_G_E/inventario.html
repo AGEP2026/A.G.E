@@ -26,7 +26,6 @@
                     <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
                     <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
                     <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
-                    <li><a href="{% url 'proveedores' %}"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
                     <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
                     <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
                     <li class="seleccionadoNav"><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
@@ -39,13 +38,20 @@
         </div>
     </aside>
     <main class="contenido-inventario" data-facturas-url="{% url 'facturas_api' %}">
+        <a href="{% url 'notificaciones' %}"><i class="fa-regular fa-bell campanainv"></i></a>
+        <div class="topbar">
+            <div class="buscador-inv">
+                <input type="search" id="buscar-inventario" placeholder="Buscar producto, codigo, categoria...">
+                <button type="button" aria-label="Buscar productos">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </div>
         
         
-        <section class="encabezado pagina-intro">
-            <div>
-                <p class="intro-eyebrow">Gestión de inventario</p>
-                <h2>Gestiona tu inventario</h2>
-                <p>Administra tus productos, existencias y movimientos.</p>
+        <section class="encabezado">
+            <div class="titulo-encabezado">
+                <i class="fa-solid fa-box"></i><span>Analisis detallados del estado y movimientos del inventario</span>
             </div>
         </section>
 
@@ -115,36 +121,23 @@
         
         <section class="seccion-productos">
             <div class="contenedor-productos">
-                <div class="productos-toolbar">
-                    <label class="productos-busqueda" for="buscar-inventario">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscar-inventario" placeholder="Buscar por código, producto, categoría o proveedor">
-                    </label>
-                    <p class="titulo-tabla productos-total" id="titulo-tabla-productos" aria-live="polite">Productos (0)</p>
-                </div>
-
-                <div class="tabla-productos-scroll">
-                    <table class="tabla-productos">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Producto</th>
-                                <th>Categoría</th>
-                                <th>Stock</th>
-                                <th>Precio</th>
-                                <th>Proveedor</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="inventario-body"></tbody>
-                    </table>
-                </div>
-                <nav class="inventario-paginacion" id="inventario-paginacion" aria-label="Paginación de productos" hidden>
-                    <button type="button" class="inventario-paginacion__boton" id="pagina-anterior-productos" aria-label="Página anterior" disabled>&lt;</button>
-                    <span id="pagina-actual-productos" aria-live="polite">1 / 1</span>
-                    <button type="button" class="inventario-paginacion__boton" id="pagina-siguiente-productos" aria-label="Página siguiente" disabled>&gt;</button>
-                </nav>
+                <div class="titulo-tabla" id="titulo-tabla-productos">Productos (0)</div>
+                            
+                <table class="tabla-productos">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Stock</th>
+                            <th>Precio</th>
+                            <th>Proveedor</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventario-body"></tbody>
+                </table>
             </div>
         </section>
 
@@ -196,6 +189,9 @@
                     <p class="dialogo-producto__eyebrow">Detalle del producto</p>
                     <h2 id="detalle-producto-nombre"></h2>
                 </div>
+                <button class="dialogo-producto__cerrar-icono" type="button" data-cerrar-detalle aria-label="Cerrar detalles">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
             <dl class="dialogo-producto__datos">
                 <div><dt>Código</dt><dd id="detalle-producto-codigo"></dd></div>
@@ -208,14 +204,6 @@
             </dl>
             <div class="dialogo-producto__pie">
                 <button class="dialogo-producto__cerrar" type="button" data-cerrar-detalle>Cerrar</button>
-                <button class="dialogo-producto__editar" type="button" data-editar-producto>
-                    <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
-                    Editar
-                </button>
-                <button class="dialogo-producto__eliminar-opcion" type="button" data-eliminar-producto>
-                    <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-                    Eliminar
-                </button>
             </div>
         </dialog>
         <dialog class="dialogo-producto dialogo-eliminar" id="dialogo-eliminar" aria-labelledby="confirmar-eliminar-titulo">
@@ -224,6 +212,9 @@
                     <p class="dialogo-producto__eyebrow">Confirmar eliminación</p>
                     <h2 id="confirmar-eliminar-titulo">¿Eliminar producto?</h2>
                 </div>
+                <button class="dialogo-producto__cerrar-icono" type="button" data-cancelar-eliminar aria-label="Cancelar eliminación">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
             <p class="dialogo-eliminar__mensaje">Se eliminará <strong id="nombre-producto-eliminar"></strong>. Esta acción no se puede deshacer.</p>
             <div class="dialogo-producto__pie dialogo-eliminar__pie">

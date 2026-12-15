@@ -25,7 +25,6 @@
                     <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
                     <li><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
                     <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
-                    <li><a href="{% url 'proveedores' %}"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
                     <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
                     <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
                     <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
@@ -38,7 +37,7 @@
         </div>
     </aside>
     <main class="contenido-estadisticas" data-facturas-url="{% url 'facturas_api' %}">
-        
+        <a href="{% url 'notificaciones' %}"><i class="fa-regular fa-bell campana"></i></a>
         <div class="topbar">
             <div class="buscador">
                 <input type="search" placeholder="Buscar producto, codigo, categoria...">
@@ -48,11 +47,10 @@
             </div>
         </div>
 
-        <section class="encabezado pagina-intro">
-            <div>
-                <p class="intro-eyebrow">Estadísticas</p>
-                <h2>Rendimiento de tu empresa</h2>
-                <p>Consulta las ventas, ganancias y actividad de tu empresa.</p>
+        <section class="encabezado">
+            <div class="titulo-encabezado-es">
+                <i class="fa-solid fa-chart-bar"></i>
+                <span>Resumen general del rendimiento y actividad de la empresa</span>
             </div>
         </section>
 

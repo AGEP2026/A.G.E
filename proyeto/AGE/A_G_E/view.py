@@ -1,6 +1,7 @@
 import json
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from users.decorators import permiso_requerido
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
@@ -70,7 +71,6 @@ def clientes(request):
 def facturacion(request):
     return render(request, 'A_G_E/facturacion.html')
 
-
 @login_required
 @permiso_requerido('empleados', nivel=1)
 def empleados(request):
@@ -97,6 +97,7 @@ def estadisticas(request):
 
 def notificaciones(request):
     return render(request, 'A_G_E/notificaciones.html')
+
 
 
 def perfilEmpresa(request):
@@ -398,9 +399,6 @@ def factura_api_detalle(request, factura_id):
     factura.save(update_fields=['estado'])
     return JsonResponse({'factura': _invoice_json(factura)})
 
-
-@login_required
-@permiso_requerido('empleados', nivel=2)
 def aempleado(request):
     return render(request, 'A_G_E/agregarEmpleado.html')
 
@@ -410,9 +408,6 @@ def aempleado(request):
 def aproducto(request):
     return render(request, 'A_G_E/agregarProducto.html')
 
-
-@login_required
-@permiso_requerido('produccion', nivel=2)
 def aorden(request):
     return render(request, 'A_G_E/agregarOrden.html')
 
