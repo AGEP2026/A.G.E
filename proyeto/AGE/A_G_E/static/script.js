@@ -1365,28 +1365,22 @@ function textoTiempoNotificacion(fecha) {
     return new Date(fecha).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-// Organiza las notificaciones por antigüedad.
+// Muestra las notificaciones de hoy, ayer y dias anteriores
 function mostrarNotificaciones() {
     const grupos = [
         document.querySelector('.tarjeta-grupo-hoy'),
         document.querySelector('.tarjeta-grupo-ayer'),
-        document.querySelector('.tarjeta-grupo-semana'),
-        document.querySelector('.tarjeta-grupo-mes'),
-        document.querySelector('.tarjeta-grupo-ano')
+        document.querySelector('.tarjeta-grupo-semana')
     ];
     if (grupos.some(grupo => !grupo)) return;
 
     const hoy = new Date();
     const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
     const inicioAyer = inicioHoy - 86400000;
-    const ahora = Date.now();
-    const haceUnaSemana = ahora - 7 * 86400000;
-    const haceUnMes = ahora - 30 * 86400000;
     const metadatos = {
         inventario: { nombre: 'Inventario', avatar: 'icono-naranja', etiqueta: 'categoria-naranja', icono: 'fa-boxes-stacked' },
         empleados: { nombre: 'Empleados', avatar: 'icono-azul', etiqueta: 'categoria-azul', icono: 'fa-user-plus' },
         clientes: { nombre: 'Clientes', avatar: 'icono-azul', etiqueta: 'categoria-azul', icono: 'fa-user-plus' },
-        proveedor: { nombre: 'Proveedor', avatar: 'icono-azul', etiqueta: 'categoria-azul', icono: 'fa-truck' },
         facturacion: { nombre: 'Facturación', avatar: 'icono-verde', etiqueta: 'categoria-verde', icono: 'fa-file-lines' },
         produccion: { nombre: 'Producción', avatar: 'icono-naranja', etiqueta: 'categoria-naranja', icono: 'fa-gears' },
         estadisticas: { nombre: 'Estadísticas', avatar: 'icono-azul', etiqueta: 'categoria-azul', icono: 'fa-chart-line' }
@@ -1399,24 +1393,11 @@ function mostrarNotificaciones() {
     // Crea una tarjeta para cada notificacion y la pone en el grupo que corresponde
     notificaciones.forEach(notificacion => {
         const fecha = new Date(notificacion.fecha);
-        const timestamp = fecha.getTime();
-        const grupo = timestamp >= inicioHoy ? grupos[0]
-            : timestamp >= inicioAyer ? grupos[1]
-            : timestamp >= haceUnaSemana ? grupos[2]
-            : timestamp >= haceUnMes ? grupos[3]
-            : grupos[4];
-        const categoria = notificacion.categoria === 'proveedores'
-            ? 'proveedor'
-            : notificacion.categoria;
-        const datos = metadatos[categoria] || {
-            nombre: categoria,
-            avatar: 'icono-azul',
-            etiqueta: 'categoria-azul',
-            icono: 'fa-bell'
-        };
+        const grupo = fecha.getTime() >= inicioHoy ? grupos[0] : fecha.getTime() >= inicioAyer ? grupos[1] : grupos[2];
+        const datos = metadatos[notificacion.categoria] || metadatos.estadisticas;
         const tarjeta = document.createElement('div');
         tarjeta.className = `item-notificacion ${notificacion.leida ? 'leido' : 'no-leido'}`;
-        tarjeta.dataset.categoria = categoria;
+        tarjeta.dataset.categoria = notificacion.categoria;
 
         const indicadorIzquierdo = document.createElement('div');
         indicadorIzquierdo.className = `indicador-izquierdo${notificacion.leida ? ' transparente' : ''}`;
@@ -1989,22 +1970,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const formulario = document.getElementById('formAgregarProducto');
     const cuerpoInventario = document.getElementById('inventario-body');
     const busqueda = document.getElementById('buscar-inventario');
-    const PRODUCTOS_POR_PAGINA = 5;
-    const paginacionInventario = document.getElementById('inventario-paginacion');
-    const etiquetaPaginaActual = document.getElementById('pagina-actual-productos');
-    const botonPaginaAnterior = document.getElementById('pagina-anterior-productos');
-    const botonPaginaSiguiente = document.getElementById('pagina-siguiente-productos');
     const dialogoProducto = document.getElementById('dialogo-producto');
     const dialogoEliminar = document.getElementById('dialogo-eliminar');
     let productoPendienteEliminar = null;
-    let productoEnDetalle = null;
-    let paginaActual = 1;
 
     // Muestra los detalles del producto en un diálogo en lugar de usar dialog
     function mostrarDetalleProducto(producto) {
         if (!dialogoProducto) return;
 
-        productoEnDetalle = producto;
         const cantidad = Number(producto.cantidad) || 0;
         const estado = cantidad <= 0 ? 'Agotado' : cantidad <= 10 ? 'Bajo stock' : 'Disponible';
         const formatoMoneda = new Intl.NumberFormat('es-DO', {
@@ -2131,8 +2104,6 @@ document.addEventListener('DOMContentLoaded', function () {
             `${producto.codigo} ${producto.nombre} ${producto.categoria} ${producto.proveedor || ''} ${producto.descripcion || ''}`
                 .toLowerCase().includes(termino)
         );
-        const totalPaginas = Math.ceil(filtrados.length / PRODUCTOS_POR_PAGINA);
-        paginaActual = Math.min(paginaActual, Math.max(totalPaginas, 1));
         const formatoMoneda = new Intl.NumberFormat('es-DO', {
             style: 'currency',
             currency: 'DOP'
@@ -2148,10 +2119,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('porcentaje-agotado').textContent = porcentaje(agotados);
         document.getElementById('porcentaje-bajo-stock').textContent = porcentaje(bajoStock);
         document.getElementById('titulo-tabla-productos').textContent = `Productos (${productos.length})`;
-        paginacionInventario.hidden = filtrados.length <= PRODUCTOS_POR_PAGINA;
-        etiquetaPaginaActual.textContent = `${paginaActual} / ${Math.max(totalPaginas, 1)}`;
-        botonPaginaAnterior.disabled = paginaActual <= 1;
-        botonPaginaSiguiente.disabled = paginaActual >= totalPaginas;
         cuerpoInventario.textContent = '';
 
         if (!filtrados.length) {
@@ -2165,8 +2132,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const inicio = (paginaActual - 1) * PRODUCTOS_POR_PAGINA;
-        filtrados.slice(inicio, inicio + PRODUCTOS_POR_PAGINA).forEach(producto => {
+        filtrados.forEach(producto => {
             const cantidad = Number(producto.cantidad) || 0;
             const estado = cantidad <= 0 ? 'Agotado' : cantidad <= 10 ? 'Bajo stock' : 'Disponible';
             const fila = document.createElement('tr');
@@ -2196,7 +2162,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const acciones = document.createElement('td');
             acciones.innerHTML = `<div class="acciones">
-                <button type="button" class="producto-ver" data-accion="ver" aria-label="Ver producto"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+                <button type="button" class="btn-accion btn-verr" data-accion="ver" aria-label="Ver producto"><i class="fa-regular fa-eye"></i></button>
+                <button type="button" class="btn-accion btn-editar" data-accion="editar" aria-label="Editar producto"><i class="fa-regular fa-pen-to-square"></i></button>
+                <button type="button" class="btn-accion btn-eliminar" data-accion="eliminar" aria-label="Eliminar producto"><i class="fa-regular fa-trash-can"></i></button>
             </div>`;
             fila.dataset.id = producto.id;
             fila.appendChild(acciones);
@@ -2274,55 +2242,30 @@ document.addEventListener('DOMContentLoaded', function () {
     // ACCIONES DE LA TABLA: ver detalles, editar o eliminar un producto.
     if (cuerpoInventario) {
         mostrarInventario();
-        busqueda.addEventListener('input', () => {
-            paginaActual = 1;
-            mostrarInventario();
-        });
-
-        botonPaginaAnterior.addEventListener('click', () => {
-            if (paginaActual > 1) {
-                paginaActual -= 1;
-                mostrarInventario();
-            }
-        });
-
-        botonPaginaSiguiente.addEventListener('click', () => {
-            paginaActual += 1;
-            mostrarInventario();
-        });
+        busqueda.addEventListener('input', mostrarInventario);
 
         cuerpoInventario.addEventListener('click', function (event) {
-            const boton = event.target.closest('[data-accion="ver"]');
+            const boton = event.target.closest('[data-accion]');
             if (!boton) return;
 
             const fila = boton.closest('tr');
-            if (!fila) return;
             const producto = leerProductos().find(item => item.id === fila.dataset.id);
             if (!producto) return;
 
-            mostrarDetalleProducto(producto);
+            if (boton.dataset.accion === 'editar') {
+                window.location.href = `${document.body.dataset.productoUrl}?editar=${encodeURIComponent(producto.id)}`;
+            } else if (boton.dataset.accion === 'eliminar') {
+                // Solicita confirmación en el diálogo antes de borrar el producto.
+                productoPendienteEliminar = producto;
+                document.getElementById('nombre-producto-eliminar').textContent = producto.nombre || 'este producto';
+                dialogoEliminar?.showModal();
+            } else if (boton.dataset.accion === 'ver') {
+                mostrarDetalleProducto(producto);
+            }
         });
 
         dialogoProducto?.querySelectorAll('[data-cerrar-detalle]').forEach(boton => {
             boton.addEventListener('click', () => dialogoProducto.close());
-        });
-
-        dialogoProducto?.querySelector('[data-editar-producto]')?.addEventListener('click', function () {
-            if (!productoEnDetalle) return;
-            window.location.href = `${document.body.dataset.productoUrl}?editar=${encodeURIComponent(productoEnDetalle.id)}`;
-        });
-
-        dialogoProducto?.querySelector('[data-eliminar-producto]')?.addEventListener('click', function () {
-            if (!productoEnDetalle || !dialogoEliminar) return;
-
-            productoPendienteEliminar = productoEnDetalle;
-            document.getElementById('nombre-producto-eliminar').textContent = productoPendienteEliminar.nombre || 'este producto';
-            dialogoProducto.close();
-            dialogoEliminar.showModal();
-        });
-
-        dialogoProducto?.addEventListener('close', function () {
-            productoEnDetalle = null;
         });
 
         dialogoProducto?.addEventListener('click', function (event) {
