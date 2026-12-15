@@ -66,6 +66,16 @@ def register(request):
         password = request.POST.get('password')
         confirm_password = request.POST.get('confirm_password')
 
+        if len(username) < 5 or len(username) > 20:
+            messages.error(
+                request, 'El usuario debe tener entre 5 y 20 caracteres.')
+            return redirect('register')
+
+        if len(password) < 8 or len(password) > 30:
+            messages.error(
+                request, 'La contraseña debe tener entre 8 y 30 caracteres.')
+            return redirect('register')
+
         if password != confirm_password:
             messages.error(request, 'Las contraseñas no coinciden.')
             return redirect('register')
@@ -85,10 +95,12 @@ def register(request):
         return redirect('login')
     return render(request, 'users/register.html')
 
+
 def recuperar_cuenta(request):
     if request.method == 'POST':
         identificador = request.POST.get('email', '').strip()
-        usuarios = User.objects.filter(Q(username__iexact=identificador) |Q(email__iexact=identificador)).distinct()
+        usuarios = User.objects.filter(Q(username__iexact=identificador) | Q(
+            email__iexact=identificador)).distinct()
         if usuarios.count() == 1:
             usuario = usuarios.first()
             if usuario.email:
@@ -105,7 +117,7 @@ def recuperar_cuenta(request):
 
                 try:
                     enviado = send_mail(
-                        'Código para recuperar tu cuenta AGE',f'Tu código de recuperación es: {codigo}\n\n''Este código vence en 10 minutos.',
+                        'Código para recuperar tu cuenta AGE', f'Tu código de recuperación es: {codigo}\n\n''Este código vence en 10 minutos.',
                         None,
                         [usuario.email],
                         fail_silently=False
@@ -115,13 +127,16 @@ def recuperar_cuenta(request):
                         request.session['recuperacion_id'] = registro.id
                         request.session.pop('codigo_verificado', None)
 
-                        messages.success(request,'Código enviado a tu correo electrónico.')
+                        messages.success(
+                            request, 'Código enviado a tu correo electrónico.')
                         return redirect('verificar_codigo')
                 except Exception:
                     registro.utilizado = True
                     registro.save()
         messages.error(request, 'No se pudo enviar el código.')
     return render(request, 'A_G_E/recuperarCuenta.html')
+
+
 def verificar_codigo(request):
     registro_id = request.session.get('recuperacion_id')
 
@@ -149,6 +164,7 @@ def verificar_codigo(request):
             return redirect('nueva_contrasena')
         messages.error(request, 'El código es incorrecto.')
     return render(request, 'users/verificar_codigo.html')
+
 
 def nueva_contrasena(request):
     registro_id = request.session.get('recuperacion_id')
@@ -184,7 +200,7 @@ def nueva_contrasena(request):
                 messages.error(request, error)
 
             return render(request, 'users/nueva_contrasena.html')
-        
+
         registro.usuario.set_password(password)
         registro.usuario.save()
         registro.utilizado = True
