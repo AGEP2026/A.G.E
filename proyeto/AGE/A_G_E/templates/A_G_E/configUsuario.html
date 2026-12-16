@@ -56,7 +56,8 @@
     </div>
 
 
-    <form class="contenido-config">
+    <form class="contenido-config" method="POST">
+      {% csrf_token %}
       <h1>Usuario</h1>
       <label for="nombre-usuario">Nombre de usuario</label>
       <input type="text" id="nombre-usuario" value="{{ usuario.username }}">
@@ -72,8 +73,7 @@
       <input type="text" id="ultimo-inicio-sesion" value="{{ usuario.last_login|date:'d/m/Y H:i' }}" readonly>
 
       <label for="id-usuario">ID de usuario</label>
-      <input type="text" id="id-usuario" value="{{ usuario.id }}" readonly>
-
+     <input type="text" id="id-usuario" value="{{ usuario.user_id }}" readonly>
 
       <button type="submit" class="resbutton">Guardar cambios</button>
 
