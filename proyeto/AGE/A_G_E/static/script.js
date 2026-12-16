@@ -1230,43 +1230,29 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 // CONFIGURACIÓN DE USUARIO
-    // Coloca en configUsuario.html los datos del usuario
-    // registrado y permite modificar nombre y correo.
 
-    const campoNombre = document.getElementById("nombre-usuario");
-    const campoCorreo = document.getElementById("correo");
-    const campoFecha = document.getElementById("fecha-creacion");
-    const campoInicio = document.getElementById("ultimo-inicio-sesion");
-    const campoId = document.getElementById("id-usuario");
+const campoNombre = document.getElementById("nombre-usuario");
+const campoCorreo = document.getElementById("correo");
+const campoFecha = document.getElementById("fecha-creacion");
+const campoInicio = document.getElementById("ultimo-inicio-sesion");
+const campoId = document.getElementById("id-usuario");
 
-    if (
-        campoNombre &&
-        campoCorreo &&
-        campoFecha &&
-        campoInicio &&
-        campoId
-    ) {
+if (
+    campoNombre &&
+    campoCorreo &&
+    campoFecha &&
+    campoInicio &&
+    campoId
+) {
+    const formulario = campoNombre.closest("form");
 
-        const usuario = JSON.parse(
-            localStorage.getItem("usuarioAGE")
-        );
-
-         if (!usuario) {
-             window.location.href = document.body.dataset.loginUrl;
-             return;
-         }
-
-        campoNombre.value = usuario.nombre;
-        campoCorreo.value = usuario.correo;
-        campoFecha.value = usuario.fechaCreacion;
-        campoInicio.value = usuario.ultimoInicio;
-        campoId.value = usuario.id;
-
-        const formulario = campoNombre.closest("form");
-
+    if (formulario) {
         formulario.addEventListener("submit", function (e) {
-
             e.preventDefault();
+
+            const usuario = JSON.parse(
+                localStorage.getItem("usuarioAGE")
+            ) || {};
 
             usuario.nombre = campoNombre.value.trim();
             usuario.correo = campoCorreo.value.trim();
@@ -1279,6 +1265,7 @@ document.addEventListener("DOMContentLoaded", function () {
             alert("Datos actualizados correctamente.");
         });
     }
+}
 
 });
 
@@ -2312,7 +2299,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const productos = leerProductos();
         const productoEdicion = productos.find(producto => producto.id === idEdicion);
         actualizarOpciones(formulario, productos);
-
         if (productoEdicion) {
             ['nombre', 'descripcion', 'precio', 'cantidad'].forEach(campo => {
                 formulario.elements[campo].value = productoEdicion[campo] ?? '';

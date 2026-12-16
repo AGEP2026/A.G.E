@@ -8297,3 +8297,69 @@ body:not(.activee) .contenido-estadisticas .tarjeta-metodos-pago {
   color: #fff;
   background: #2563eb;
 }
+
+.contenedor-botones {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 20px;
+}
+
+/* MODO OSCURO - CLIENTES */
+
+body.activee .directorio-modulo {
+  background: #202124;
+  color: var(--colorenlaces);
+}
+
+body.activee .pagina-modulo-encabezado {
+  color: var(--colorenlaces);
+}
+
+body.activee .pagina-modulo-encabezado p {
+  color: #ccc;
+}
+
+body.activee .directorio-toolbar {
+  background: #202124;
+}
+
+body.activee .directorio-busqueda {
+  background: #303134;
+  border-color: #555;
+  color: white;
+}
+
+body.activee .directorio-busqueda input {
+  background: transparent;
+  color: white;
+}
+
+body.activee .directorio-busqueda input::placeholder {
+  color: #aaa;
+}
+
+body.activee .tabla-clientes {
+  background: #202124;
+  color: white;
+}
+
+body.activee .tabla-clientes th {
+  background: #303134;
+  color: white;
+}
+
+body.activee .tabla-clientes td {
+  background: #202124;
+  color: #eee;
+  border-color: #444;
+}
+
+body.activee .tabla-clientes tr:hover td {
+  background: #303134;
+}
+
+body.activee .directorio-agregar {
+  background: var(--colorseleccion);
+  color: white;
+}
