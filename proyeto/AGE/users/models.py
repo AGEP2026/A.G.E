@@ -31,8 +31,8 @@ class Role(models.Model):
     impuestos = models.IntegerField(choices=PERMISOS, default=0)
     empresa = models.IntegerField(choices=PERMISOS, default=0)
     usuarios = models.IntegerField(choices=PERMISOS, default=0)
-    respaldos = models.IntegerField(choices=PERMISOS, default=0)
-    seguridad = models.IntegerField(choices=PERMISOS, default=0)
+    proveedores = models.IntegerField(choices=PERMISOS, default=0)
+    categorias = models.IntegerField(choices=PERMISOS, default=0)
     configuracion = models.IntegerField(choices=PERMISOS, default=0)
 
     class Meta:

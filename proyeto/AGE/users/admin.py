@@ -11,8 +11,8 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(Role)
 class RoleAdmin(admin.ModelAdmin):
-    list_display = ('rol_nombre', 'clientes', 'facturacion', 'empleados', 'inventario', 'produccion', 'estadisticas', 'impuestos', 'empresa', 'usuarios', 'respaldos', 'seguridad')
-    list_filter = ('clientes', 'facturacion', 'empleados', 'inventario', 'produccion', 'estadisticas', 'impuestos', 'empresa', 'usuarios', 'respaldos', 'seguridad')
+    list_display = ('rol_nombre', 'clientes', 'facturacion', 'empleados', 'inventario', 'produccion', 'estadisticas', 'impuestos', 'empresa', 'usuarios', 'proveedores', 'categorias')
+    list_filter = ('clientes', 'facturacion', 'empleados', 'inventario', 'produccion', 'estadisticas', 'impuestos', 'empresa', 'usuarios', 'proveedores', 'categorias')
     search_fields = ('rol_nombre',)
 
 @admin.register(UserRole)
