@@ -33,6 +33,7 @@ class Role(models.Model):
     usuarios = models.IntegerField(choices=PERMISOS, default=0)
     respaldos = models.IntegerField(choices=PERMISOS, default=0)
     seguridad = models.IntegerField(choices=PERMISOS, default=0)
+    configuracion = models.IntegerField(choices=PERMISOS, default=0)
 
     class Meta:
         db_table = 'roles'
@@ -69,3 +70,63 @@ class CodigoRecuperacion(models.Model):
 
     def __str__(self):
         return f"Recuperación de {self.usuario.username}"
+
+
+class PreferenciasUsuario(models.Model):
+
+    IDIOMAS = [
+        ('es', 'Español'),
+        ('en', 'English'),
+        ('fr', 'Francés'),
+    ]
+
+    MONEDAS = [
+        ('dop', 'DOP (RD$)'),
+        ('usd', 'USD (US$)'),
+    ]
+
+    TEMAS = [
+        ('claro', 'Claro'),
+        ('oscuro', 'Oscuro'),
+    ]
+
+    usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='preferencias')
+    idioma = models.CharField(max_length=2, choices=IDIOMAS, default='es')
+    moneda = models.CharField(max_length=3, choices=MONEDAS, default='dop')
+    tema = models.CharField(max_length=10,choices=TEMAS,default='oscuro')
+    inicio_automatico = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = 'preferencias_usuario'
+        verbose_name = 'Preferencia de usuario'
+        verbose_name_plural = 'Preferencias de usuarios'
+
+    def __str__(self):
+        return f'Preferencias de {self.usuario.username}'
+
+
+class ConfiguracionImpuestos(models.Model):
+    COMPROBANTES = [
+        ('hab', 'Habilitado'),
+        ('des', 'Deshabilitado'),
+    ]
+
+    usuario = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='configuracion_impuestos'
+    )
+
+    comprobantes = models.CharField(
+        max_length=3,
+        choices=COMPROBANTES,
+        default='hab'
+    )
+
+    class Meta:
+        db_table = 'configuracion_impuestos'
+        verbose_name = 'Configuración de impuestos'
+        verbose_name_plural = 'Configuraciones de impuestos'
+
+    def __str__(self):
+        return f'Configuración de impuestos de {self.usuario.username}'
