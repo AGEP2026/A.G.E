@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 15-12-2026 a las 08:04:54
--- Versión del servidor: 10.11.16-MariaDB
--- Versión de PHP: 8.5.12
+-- Tiempo de generación: 16-12-2026 a las 16:35:11
+-- Versión del servidor: 10.4.32-MariaDB
+-- Versión de PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -141,7 +141,15 @@ INSERT INTO `auth_permission` (`id`, `name`, `content_type_id`, `codename`) VALU
 (77, 'Can add empleado', 20, 'add_empleado'),
 (78, 'Can change empleado', 20, 'change_empleado'),
 (79, 'Can delete empleado', 20, 'delete_empleado'),
-(80, 'Can view empleado', 20, 'view_empleado');
+(80, 'Can view empleado', 20, 'view_empleado'),
+(81, 'Can add Preferencia de usuario', 21, 'add_preferenciasusuario'),
+(82, 'Can change Preferencia de usuario', 21, 'change_preferenciasusuario'),
+(83, 'Can delete Preferencia de usuario', 21, 'delete_preferenciasusuario'),
+(84, 'Can view Preferencia de usuario', 21, 'view_preferenciasusuario'),
+(85, 'Can add Configuración de impuestos', 22, 'add_configuracionimpuestos'),
+(86, 'Can change Configuración de impuestos', 22, 'change_configuracionimpuestos'),
+(87, 'Can delete Configuración de impuestos', 22, 'delete_configuracionimpuestos'),
+(88, 'Can view Configuración de impuestos', 22, 'view_configuracionimpuestos');
 
 -- --------------------------------------------------------
 
@@ -211,6 +219,25 @@ INSERT INTO `company_profile` (`id`, `nombre`, `rnc`, `telefono`, `correo`, `dir
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `configuracion_impuestos`
+--
+
+CREATE TABLE `configuracion_impuestos` (
+  `id` bigint(20) NOT NULL,
+  `comprobantes` varchar(3) NOT NULL,
+  `usuario_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `configuracion_impuestos`
+--
+
+INSERT INTO `configuracion_impuestos` (`id`, `comprobantes`, `usuario_id`) VALUES
+(1, 'hab', 5);
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `detalles_orden_produccion`
 --
 
@@ -253,7 +280,17 @@ CREATE TABLE `django_admin_log` (
 
 INSERT INTO `django_admin_log` (`id`, `action_time`, `object_id`, `object_repr`, `action_flag`, `change_message`, `content_type_id`, `user_id`) VALUES
 (1, '2026-12-15 02:59:20.979655', '3', 'Nei', 2, '[{\"changed\": {\"fields\": [\"User permissions\"]}}]', 2, 3),
-(2, '2026-12-15 03:09:34.341582', '3', 'Nei', 2, '[]', 2, 3);
+(2, '2026-12-15 03:09:34.341582', '3', 'Nei', 2, '[]', 2, 3),
+(3, '2026-12-16 12:12:10.815414', 'Aministrador', 'Aministrador', 1, '[{\"added\": {}}]', 1, 4),
+(4, '2026-12-16 12:12:34.676046', 'Recursos Humanos', 'Recursos Humanos', 1, '[{\"added\": {}}]', 1, 4),
+(5, '2026-12-16 14:42:17.947339', '1', 'Sebastian - Aministrador', 1, '[{\"added\": {}}]', 3, 4),
+(6, '2026-12-16 15:24:14.916885', 'Gerente Operaciones', 'Gerente Operaciones', 1, '[{\"added\": {}}]', 1, 4),
+(7, '2026-12-16 15:25:50.068555', 'Contador', 'Contador', 1, '[{\"added\": {}}]', 1, 4),
+(8, '2026-12-16 15:27:03.358076', 'Almacén', 'Almacén', 1, '[{\"added\": {}}]', 1, 4),
+(9, '2026-12-16 15:28:26.958304', 'Jefe de Producción', 'Jefe de Producción', 1, '[{\"added\": {}}]', 1, 4),
+(10, '2026-12-16 15:29:30.985429', 'Ventas', 'Ventas', 1, '[{\"added\": {}}]', 1, 4),
+(11, '2026-12-16 15:30:19.647257', 'Recursos Humanos', 'Recursos Humanos', 2, '[{\"changed\": {\"fields\": [\"Usuarios\", \"Configuracion\"]}}]', 1, 4),
+(12, '2026-12-16 15:31:02.098230', 'Consulta', 'Consulta', 1, '[{\"added\": {}}]', 1, 4);
 
 -- --------------------------------------------------------
 
@@ -289,6 +326,8 @@ INSERT INTO `django_content_type` (`id`, `app_label`, `model`) VALUES
 (7, 'contenttypes', 'contenttype'),
 (8, 'sessions', 'session'),
 (17, 'users', 'codigorecuperacion'),
+(22, 'users', 'configuracionimpuestos'),
+(21, 'users', 'preferenciasusuario'),
 (1, 'users', 'role'),
 (2, 'users', 'user'),
 (3, 'users', 'userrole');
@@ -340,7 +379,11 @@ INSERT INTO `django_migrations` (`id`, `app`, `name`, `applied`) VALUES
 (27, 'A_G_E', '0005_proveedor', '2026-12-15 04:32:29.469651'),
 (28, 'A_G_E', '0006_categoria', '2026-12-15 04:32:30.831643'),
 (29, 'A_G_E', '0007_proveedor_telefono', '2026-12-15 05:29:22.925435'),
-(30, 'A_G_E', '0008_cliente_empleado_database_fields', '2026-12-15 06:00:43.179926');
+(30, 'A_G_E', '0008_cliente_empleado_database_fields', '2026-12-15 06:00:43.179926'),
+(31, 'users', '0004_preferenciasusuario', '2026-12-16 12:09:45.239277'),
+(32, 'users', '0005_configuracionimpuestos', '2026-12-16 12:09:46.295765'),
+(33, 'users', '0006_role_configuracion', '2026-12-16 12:09:46.640143'),
+(34, 'users', '0007_rename_respaldos_role_categorias_and_more', '2026-12-16 14:39:21.160210');
 
 -- --------------------------------------------------------
 
@@ -360,6 +403,7 @@ CREATE TABLE `django_session` (
 
 INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALUES
 ('0mn9cn0fbg1588u2bqp0l9zay7ajbk6n', '.eJxVjEsOgjAUAO_y1qZpKS2FpXvP0LxPn6AGEgor490NCQvdzkzmDRn3bcx7LWueBAbwcPllhPws8yHkgfN9MbzM2zqRORJz2mpui5TX9Wz_BiPWEQagVtUJtY1rxIuQpS521odesbjQuFZQkyhzKNT3IaD6mCSxqo2OkeHzBQdROR4:1xdIcX:FNjqmZ86ckoKxQe6J3vNP4dfl7rsb8p8FgiB0QwqBls', '2026-12-29 02:50:29.498282'),
+('1uzbf25xrnitfx7jwzt95infyy9bu6os', '.eJxVjMsOwiAQRf-FtSEM8ui4dN9vIAMMUjU0Ke3K-O_apAvd3nPOfYlA21rD1nkJUxYXYcTpd4uUHtx2kO_UbrNMc1uXKcpdkQftcpwzP6-H-3dQqddvzYjaWusUKQZNPgHEs8kWkZnRFQ0YwZNyWQ1YQCMCOq0Qih4MWS_eH8GgNpY:1xdqpX:N6KxxnThUFVocLtqSVmrPnVD_6pdKx9K1hroWkj2URs', '2026-12-30 15:22:11.987710'),
 ('bfxq4n0ak4z688zi1p7dm5fjangvwsep', '.eJxVjMsOgjAQAP9lz6bp0nZBjt75hmYfIKgpCY-T8d8NCQe9zkzmDZn3bcz72i95MmgB4fLLhPXZl0PYg8t9djqXbZnEHYk77eq62frX7Wz_BiOvI7QgSIEDImIlpkiCQj5ZZJJrE4wlsNYaLA6NJi_sY-0pIVPSxg9VgM8X3DA3nQ:1xaQ82:b8oq1m-cKuBNZHp32z5ufmkEiVtJSdhuH3vEFvvjEzQ', '2026-12-21 04:15:06.285849'),
 ('snr2q05l8vg4pxjlf0nbuo3aca9voza7', '.eJxVjMsOwiAQAP9lz4bwWCj06N1vILBspWpoUtqT8d9Nkx70OjOZN8S0bzXundc4FxhBweWX5URPbocoj9Tui6ClbeucxZGI03ZxWwq_rmf7N6ipVxiBLMrBIiOpgkYG7xINbL13lo2UmRUjofa-WKZJm6ADkgo6KKNc1hN8vsMPNus:1xQsmt:dCtcNJf6rmCTHdWvB-IKIMWp4_a9fD01SY3kpfo0Shg', '2026-11-24 20:49:51.980082'),
 ('wjvkzvltam86sk1gkszuo1ydodyibc00', '.eJxVjL0OgkAQBt9la3NZuB9ZSnuegdzdfghqIOGgMr67IaHQdmYyb-rjvo39XrD2k1JLFV1-WYr5ifkQ-ojzfTF5mbd1SuZIzGmL6RbF63a2f4MxlpFashZVYi9NdsjaQEI9gJ1AGRzEIzWOxSXxVwRvbc2oeQhBIXZQTvT5At0yN7U:1xSnXR:CxDhPR9Wfsa7LjvfR81Bf0O-UUOdhjTDtaB8iafJ6aM', '2026-11-30 03:37:49.920566');
@@ -402,6 +446,13 @@ CREATE TABLE `empleados_operacionales` (
   `estado` varchar(20) NOT NULL,
   `creado` datetime(6) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `empleados_operacionales`
+--
+
+INSERT INTO `empleados_operacionales` (`id`, `nombre`, `telefono`, `correo`, `identificacion`, `area`, `horario`, `descripcion`, `estado`, `creado`) VALUES
+(3, 'dsa', '1234456789', 'DA@GMAIL.COM', '303030', 'Ventas', '11:07', 'sd', 'Activo', '2026-12-16 15:08:02.052590');
 
 -- --------------------------------------------------------
 
@@ -513,6 +564,28 @@ INSERT INTO `ordenes_produccion` (`id`, `responsable`, `materia_prima`, `estado`
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `preferencias_usuario`
+--
+
+CREATE TABLE `preferencias_usuario` (
+  `id` bigint(20) NOT NULL,
+  `idioma` varchar(2) NOT NULL,
+  `moneda` varchar(3) NOT NULL,
+  `tema` varchar(10) NOT NULL,
+  `inicio_automatico` tinyint(1) NOT NULL,
+  `usuario_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `preferencias_usuario`
+--
+
+INSERT INTO `preferencias_usuario` (`id`, `idioma`, `moneda`, `tema`, `inicio_automatico`, `usuario_id`) VALUES
+(1, 'fr', 'usd', 'oscuro', 1, 5);
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `productos_operacionales`
 --
 
@@ -557,7 +630,8 @@ CREATE TABLE `proveedores_operacionales` (
 INSERT INTO `proveedores_operacionales` (`id`, `nombre`, `telefono`, `direccion`, `correo`, `creado`) VALUES
 (9, 'Neithan', '+18497517505', 'Barrio Joaquin Balaguer', 'neithansagesse4@gmail.com', '2026-12-15 05:28:01.485632'),
 (11, 'Sosa', '+18497512424', 'Barrio Joaquin Balaguer', 'sosa@gmail.com', '2026-12-15 05:33:27.852321'),
-(12, 'nathan', '+18497517535', 'Barrio Joaquin Balaguer', 'neithansagesse4@gmail.com', '2026-12-15 05:35:52.443603');
+(12, 'nathan', '+18497517535', 'Barrio Joaquin Balaguer', 'neithansagesse4@gmail.com', '2026-12-15 05:35:52.443603'),
+(13, 'SDA', 'AD', 'DA', 'DA@GMAIL.COM', '2026-12-16 15:03:47.681520');
 
 -- --------------------------------------------------------
 
@@ -576,9 +650,24 @@ CREATE TABLE `roles` (
   `impuestos` int(11) NOT NULL,
   `empresa` int(11) NOT NULL,
   `usuarios` int(11) NOT NULL,
-  `respaldos` int(11) NOT NULL,
-  `seguridad` int(11) NOT NULL
+  `categorias` int(11) NOT NULL,
+  `proveedores` int(11) NOT NULL,
+  `configuracion` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `roles`
+--
+
+INSERT INTO `roles` (`rol_nombre`, `clientes`, `facturacion`, `empleados`, `inventario`, `produccion`, `estadisticas`, `impuestos`, `empresa`, `usuarios`, `categorias`, `proveedores`, `configuracion`) VALUES
+('Almacén', 0, 0, 0, 2, 1, 0, 0, 0, 2, 2, 1, 2),
+('Aministrador', 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2),
+('Consulta', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+('Contador', 2, 2, 0, 1, 1, 1, 2, 1, 2, 1, 2, 2),
+('Gerente Operaciones', 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 2),
+('Jefe de Producción', 0, 0, 1, 1, 2, 1, 0, 0, 2, 1, 0, 2),
+('Recursos Humanos', 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 2),
+('Ventas', 2, 2, 0, 1, 0, 0, 1, 0, 2, 1, 0, 2);
 
 -- --------------------------------------------------------
 
@@ -607,7 +696,9 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`last_login`, `is_superuser`, `first_name`, `last_name`, `email`, `is_staff`, `is_active`, `date_joined`, `user_id`, `username`, `password`) VALUES
 ('2026-12-15 02:49:08.059240', 0, '', '', 'nathanmerk200@gmail.com', 0, 1, '2026-11-10 20:49:49.900696', 1, 'TATAN', 'pbkdf2_sha256$1500000$rW9sBZsg0Jik0iJPpWijd9$8qIYYcz0UQe48+v6XIC22z5Ke2PL8fIPz/z69aklrfM='),
 (NULL, 1, '', '', 'ageproyect@gmail.com', 1, 1, '2026-11-10 21:14:13.881041', 2, 'admin', 'pbkdf2_sha256$600000$R123GFgIEwmEome7IsBev4$T/yJHt7cSu0X+huW6KCnXXyTzSThjDtGkOhODdoGOLY='),
-('2026-12-15 02:50:29.000000', 1, '', '', 'neithansagesse4@gmail.com', 1, 1, '2026-12-15 02:50:06.000000', 3, 'Nei', 'pbkdf2_sha256$1500000$pw1npt7hZGJByn0AGpLgBp$G1D+oozONN9ZPxZl7c3CuhAPzCSzGLhsSkodfsPgf/c=');
+('2026-12-15 02:50:29.000000', 1, '', '', 'neithansagesse4@gmail.com', 1, 1, '2026-12-15 02:50:06.000000', 3, 'Nei', 'pbkdf2_sha256$1500000$pw1npt7hZGJByn0AGpLgBp$G1D+oozONN9ZPxZl7c3CuhAPzCSzGLhsSkodfsPgf/c='),
+('2026-12-16 15:22:11.961441', 1, '', '', '', 1, 1, '2026-12-15 12:43:52.806835', 4, 'Sebasadmin', 'pbkdf2_sha256$600000$q0V41LPfaFEjiSKru9xPFX$EsKF1tpbxm5uqRIMrz+RNB/S0VXpRPpxZrTxVZXmE34='),
+('2026-12-16 14:42:37.847399', 0, '', '', 'josesebastian.031414@gmail.com', 0, 1, '2026-12-16 12:13:54.456359', 5, 'Sebastian', 'pbkdf2_sha256$600000$YXcsaJsfbmRIDXG4Vo605f$RxWtkhtUaX0bAwtWWjlHfzD87Glg9BNw4S72DmI6W+w=');
 
 -- --------------------------------------------------------
 
@@ -739,6 +830,13 @@ CREATE TABLE `user_roles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
+-- Volcado de datos para la tabla `user_roles`
+--
+
+INSERT INTO `user_roles` (`id`, `role_id`, `user_id_id`) VALUES
+(1, 'Aministrador', 5);
+
+--
 -- Índices para tablas volcadas
 --
 
@@ -782,6 +880,13 @@ ALTER TABLE `clientes_operacionales`
 --
 ALTER TABLE `company_profile`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indices de la tabla `configuracion_impuestos`
+--
+ALTER TABLE `configuracion_impuestos`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `usuario_id` (`usuario_id`);
 
 --
 -- Indices de la tabla `detalles_orden_produccion`
@@ -866,6 +971,13 @@ ALTER TABLE `ordenes_produccion`
   ADD KEY `orden_fecha_idx` (`fecha`);
 
 --
+-- Indices de la tabla `preferencias_usuario`
+--
+ALTER TABLE `preferencias_usuario`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `usuario_id` (`usuario_id`);
+
+--
 -- Indices de la tabla `productos_operacionales`
 --
 ALTER TABLE `productos_operacionales`
@@ -943,7 +1055,7 @@ ALTER TABLE `auth_group_permissions`
 -- AUTO_INCREMENT de la tabla `auth_permission`
 --
 ALTER TABLE `auth_permission`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=81;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=89;
 
 --
 -- AUTO_INCREMENT de la tabla `categorias_productos`
@@ -964,6 +1076,12 @@ ALTER TABLE `company_profile`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
+-- AUTO_INCREMENT de la tabla `configuracion_impuestos`
+--
+ALTER TABLE `configuracion_impuestos`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT de la tabla `detalles_orden_produccion`
 --
 ALTER TABLE `detalles_orden_produccion`
@@ -973,19 +1091,19 @@ ALTER TABLE `detalles_orden_produccion`
 -- AUTO_INCREMENT de la tabla `django_admin_log`
 --
 ALTER TABLE `django_admin_log`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT de la tabla `django_content_type`
 --
 ALTER TABLE `django_content_type`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT de la tabla `django_migrations`
 --
 ALTER TABLE `django_migrations`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT de la tabla `empleados`
@@ -997,7 +1115,7 @@ ALTER TABLE `empleados`
 -- AUTO_INCREMENT de la tabla `empleados_operacionales`
 --
 ALTER TABLE `empleados_operacionales`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT de la tabla `invoices`
@@ -1024,6 +1142,12 @@ ALTER TABLE `ordenes_produccion`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
+-- AUTO_INCREMENT de la tabla `preferencias_usuario`
+--
+ALTER TABLE `preferencias_usuario`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT de la tabla `productos_operacionales`
 --
 ALTER TABLE `productos_operacionales`
@@ -1033,13 +1157,13 @@ ALTER TABLE `productos_operacionales`
 -- AUTO_INCREMENT de la tabla `proveedores_operacionales`
 --
 ALTER TABLE `proveedores_operacionales`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT de la tabla `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de la tabla `users_codigorecuperacion`
@@ -1063,7 +1187,7 @@ ALTER TABLE `users_user_permissions`
 -- AUTO_INCREMENT de la tabla `user_roles`
 --
 ALTER TABLE `user_roles`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Restricciones para tablas volcadas
@@ -1081,6 +1205,12 @@ ALTER TABLE `auth_group_permissions`
 --
 ALTER TABLE `auth_permission`
   ADD CONSTRAINT `auth_permission_content_type_id_2f476e4b_fk_django_co` FOREIGN KEY (`content_type_id`) REFERENCES `django_content_type` (`id`);
+
+--
+-- Filtros para la tabla `configuracion_impuestos`
+--
+ALTER TABLE `configuracion_impuestos`
+  ADD CONSTRAINT `configuracion_impuestos_usuario_id_8a83f941_fk_users_user_id` FOREIGN KEY (`usuario_id`) REFERENCES `users` (`user_id`);
 
 --
 -- Filtros para la tabla `detalles_orden_produccion`
@@ -1114,6 +1244,12 @@ ALTER TABLE `invoice_items`
 --
 ALTER TABLE `movimientos_inventario`
   ADD CONSTRAINT `movimientos_inventar_producto_id_07c8fa25_fk_productos` FOREIGN KEY (`producto_id`) REFERENCES `productos_operacionales` (`id`);
+
+--
+-- Filtros para la tabla `preferencias_usuario`
+--
+ALTER TABLE `preferencias_usuario`
+  ADD CONSTRAINT `preferencias_usuario_usuario_id_a234ea71_fk_users_user_id` FOREIGN KEY (`usuario_id`) REFERENCES `users` (`user_id`);
 
 --
 -- Filtros para la tabla `productos_operacionales`
