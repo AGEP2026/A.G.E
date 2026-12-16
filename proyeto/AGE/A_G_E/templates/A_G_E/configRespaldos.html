@@ -76,11 +76,19 @@
 
             <label for="ubicacion">Ubicación</label>
             <input type="text" id="ubicacion" name="ubicacion" value="Google Drive">
-
-
-          
-            <button type="submit" class="resbutton">Guardar cambios</button>
+        <div class="contenedor-botones">
+          <button type="submit" class="resbutton">Guardar cambios</button>
+      
+          <button type="submit" form="form-respaldo" class="resbutton">
+            <i class="fa-solid fa-database"></i> Crear copia de seguridad
+          </button>
+        </div>
+        </form>
+      
+      <form id="form-respaldo" method="POST" action="{% url 'crear_respaldo' %}">
+        {% csrf_token %}
       </form>
+      
     </div>
 </div>
 </body>

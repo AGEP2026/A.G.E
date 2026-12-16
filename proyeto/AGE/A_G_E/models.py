@@ -60,9 +60,9 @@ class Invoice(models.Model):
             models.Index(fields=['fecha'], name='invoice_fecha_idx'),
         ]
         constraints = [
-            models.CheckConstraint(condition=models.Q(subtotal__gte=0), name='invoice_subtotal_gte_0'),
-            models.CheckConstraint(condition=models.Q(impuesto__gte=0), name='invoice_impuesto_gte_0'),
-            models.CheckConstraint(condition=models.Q(total__gte=0), name='invoice_total_gte_0'),
+            models.CheckConstraint(check=models.Q(subtotal__gte=0), name='invoice_subtotal_gte_0'),
+            models.CheckConstraint(check=models.Q(impuesto__gte=0), name='invoice_impuesto_gte_0'),
+            models.CheckConstraint(check=models.Q(total__gte=0), name='invoice_total_gte_0'),
         ]
 
     @property
@@ -90,9 +90,9 @@ class InvoiceItem(models.Model):
     class Meta:
         db_table = 'invoice_items'
         constraints = [
-            models.CheckConstraint(condition=models.Q(cantidad__gt=0), name='invoice_item_qty_gt_0'),
-            models.CheckConstraint(condition=models.Q(precio_unitario__gte=0), name='invoice_item_price_gte_0'),
-            models.CheckConstraint(condition=models.Q(importe__gte=0), name='invoice_item_importe_gte_0'),
+            models.CheckConstraint(check=models.Q(cantidad__gt=0), name='invoice_item_qty_gt_0'),
+            models.CheckConstraint(check=models.Q(precio_unitario__gte=0), name='invoice_item_price_gte_0'),
+            models.CheckConstraint(check=models.Q(importe__gte=0), name='invoice_item_importe_gte_0'),
         ]
 
     def __str__(self):
@@ -188,8 +188,8 @@ class Producto(models.Model):
         db_table = 'productos_operacionales'
         ordering = ['nombre']
         constraints = [
-            models.CheckConstraint(condition=models.Q(precio__gte=0), name='producto_price_gte_0'),
-            models.CheckConstraint(condition=models.Q(cantidad__gte=0), name='producto_qty_gte_0'),
+            models.CheckConstraint(check=models.Q(precio__gte=0), name='producto_price_gte_0'),
+            models.CheckConstraint(check=models.Q(cantidad__gte=0), name='producto_qty_gte_0'),
         ]
 
     @property
@@ -221,7 +221,7 @@ class MovimientoInventario(models.Model):
         db_table = 'movimientos_inventario'
         ordering = ['-fecha', '-id']
         constraints = [
-            models.CheckConstraint(condition=models.Q(cantidad__gte=0), name='movimiento_qty_gte_0'),
+            models.CheckConstraint(check=models.Q(cantidad__gte=0), name='movimiento_qty_gte_0'),
         ]
 
 
@@ -249,8 +249,8 @@ class OrdenProduccion(models.Model):
             models.Index(fields=['fecha'], name='orden_fecha_idx'),
         ]
         constraints = [
-            models.CheckConstraint(condition=models.Q(horas_estimadas__gte=0), name='orden_horas_gte_0'),
-            models.CheckConstraint(condition=models.Q(costo_estimado__gte=0), name='orden_cost_gte_0'),
+            models.CheckConstraint(check=models.Q(horas_estimadas__gte=0), name='orden_horas_gte_0'),
+            models.CheckConstraint(check=models.Q(costo_estimado__gte=0), name='orden_cost_gte_0'),
         ]
 
     @property
@@ -268,7 +268,7 @@ class DetalleOrdenProduccion(models.Model):
     class Meta:
         db_table = 'detalles_orden_produccion'
         constraints = [
-            models.CheckConstraint(condition=models.Q(cantidad__gt=0), name='orden_item_qty_gt_0'),
-            models.CheckConstraint(condition=models.Q(costo_unitario__gte=0), name='orden_item_cost_gte_0'),
-            models.CheckConstraint(condition=models.Q(importe__gte=0), name='orden_item_importe_gte_0'),
+            models.CheckConstraint(check=models.Q(cantidad__gt=0), name='orden_item_qty_gt_0'),
+            models.CheckConstraint(check=models.Q(costo_unitario__gte=0), name='orden_item_cost_gte_0'),
+            models.CheckConstraint(check=models.Q(importe__gte=0), name='orden_item_importe_gte_0'),
         ]

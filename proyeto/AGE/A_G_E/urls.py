@@ -42,5 +42,6 @@ urlpatterns = [
     path('api/productos/<int:producto_id>/movimientos/', views.movimientos_inventario_api, name='movimientos_inventario_api'),
     path('api/ordenes/', views.ordenes_produccion_api, name='ordenes_produccion_api'),
     path('api/ordenes/<int:orden_id>/', views.orden_produccion_api_detalle, name='orden_produccion_api_detalle'),
-    path('proveedores/', views.proveedores, name='proveedores')
+    path('proveedores/', views.proveedores, name='proveedores'),
+    path('crear-respaldo/', views.crear_respaldo, name='crear_respaldo')
 ]

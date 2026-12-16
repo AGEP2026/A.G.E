@@ -1,94 +1,97 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Preferencias</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preferencias</title>
   {% load static %}
   <link rel="stylesheet" href="{% static 'style.css' %}">
   <script src="{% static 'script.js' %}" defer></script>
   <link rel="icon" href="{% static 'image/Logo_A.G.E.png' %}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
+
 <body class="pagina-preferencias">
-<div class="contenedor">
+  <div class="contenedor">
     <h1 class="tit">Configuración</h1>
-  <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
-    <i class="fa-solid fa-bars menuoculto" style="background: transparent; color: #000;"></i>
-  </button>
-  <aside id="navlateral" class="navlateral">
-    <div class="nav">
-      <nav>
+    <button type="button" id="toggleBtn" aria-controls="navlateral" aria-expanded="false">
+      <i class="fa-solid fa-bars menuoculto" style="background: transparent; color: #000;"></i>
+    </button>
+    <aside id="navlateral" class="navlateral">
+      <div class="nav">
+        <nav>
           <ul>
-              <img src="{% static 'image/logo_fondo_negro.png' %}" alt="Logo de la empresa" class="logonav" width="100">
-                <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
-                <li class="seleccionadoNav"><a href="{% url 'configuracion' %}"><i class="fa-solid fa-gear"></i>Configuración</a></li>
-                <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
-			          <li><a href="{% url 'proveedores' %}" aria-current="page"><i class="fa-solid fa-truck"></i>Proveedores</a></li>
-                <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
-                <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
-                <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
-                <li><a href="{% url 'categorias' %}"><i class="fa-solid fa-tags"></i>Categorías</a></li>
-                <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
-                <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
-                <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
+            <img src="{% static 'image/logo_fondo_negro.png' %}" alt="Logo de la empresa" class="logonav" width="100">
+            <li><a href="{% url 'dashboard' %}"><i class="fa-solid fa-house" id="dashb"></i>Dashboard</a></li>
+            <li class="seleccionadoNav"><a href="{% url 'configuracion' %}"><i
+                  class="fa-solid fa-gear"></i>Configuración</a></li>
+            <li><a href="{% url 'clientes' %}"><i class="fa-solid fa-people-group"></i>Clientes</a></li>
+            <li><a href="{% url 'facturacion' %}"><i class="fa-solid fa-file-invoice"></i>Facturación</a></li>
+            <li><a href="{% url 'empleados' %}"><i class="fa-solid fa-user-group"></i>Empleados</a></li>
+            <li><a href="{% url 'inventario' %}"><i class="fa-solid fa-boxes-stacked"></i>Inventario</a></li>
+            <li><a href="{% url 'produccion' %}"><i class="fa-solid fa-gears"></i>Producción</a></li>
+            <li><a href="{% url 'estadisticas' %}"><i class="fa-solid fa-chart-line"></i>Estadísticas</a></li>
+            <li><a href="{% url 'notificaciones' %}"><i class="fa-solid fa-bell"></i>Notificaciones</a></li>
           </ul>
           <p class="footerNav" style="color: #fff;">2026 A.G.E. Todos los derechos reservados.&#174;</p>
         </nav>
-    </div>
-  </aside>
-  <button type="button" id="toggleBtn2" aria-controls="nav-Config" aria-expanded="false">
-        <i class="fa-solid fa-bars menuoculto2" style="background: transparent; color: #000;"></i>
+      </div>
+    </aside>
+    <button type="button" id="toggleBtn2" aria-controls="nav-Config" aria-expanded="false">
+      <i class="fa-solid fa-bars menuoculto2" style="background: transparent; color: #000;"></i>
     </button>
     <div class="nav-Config" id="nav-Config">
-        <ul>
-            <li><a href="{% url 'perfilEmpresa' %}">Perfil de la empresa</a></li>
-            <li><a href="{% url 'usuarios' %}">Usuarios</a></li>
-            <li class="activo"><a href="{% url 'preferencias' %}">Preferencias</a></li>
-            <li><a href="{% url 'impuestos' %}">Impuestos</a></li>
-            <li><a href="{% url 'respaldos' %}">Respaldos</a></li>
-            <li><a href="{% url 'seguridad' %}">Seguridad</a></li>
-            <li><a href="{% url 'acercade' %}">Acerca de AGE</a></li>
-        </ul>
+      <ul>
+        <li><a href="{% url 'perfilEmpresa' %}">Perfil de la empresa</a></li>
+        <li><a href="{% url 'usuarios' %}">Usuario</a></li>
+        <li class="activo"><a href="{% url 'preferencias' %}">Preferencias</a></li>
+        <li><a href="{% url 'impuestos' %}">Impuestos</a></li>
+        <li><a href="{% url 'respaldos' %}">Respaldos</a></li>
+        <li><a href="{% url 'seguridad' %}">Seguridad</a></li>
+        <li><a href="{% url 'acercade' %}">Acerca de AGE</a></li>
+      </ul>
     </div>
 
-  <section class="contenido-config">
-    <h1>Preferencias</h1>
+    <section class="contenido-config">
+      <h1>Preferencias</h1>
 
-    <form>
-      <div>
-        <label for="idioma">Idioma</label>
-        <select id="idioma" name="idioma">
-          <option value="es" selected>Español</option>
-          <option value="en">English</option>
-          <option value="fr">Frances</option>
-        </select>
-      </div>
+      <form method="POST">
+        {% csrf_token %}
+        <div>
+          <label for="idioma">Idioma</label>
+          <select id="idioma" name="idioma">
+            <option value="es" {% if preferencias.idioma == 'es' %}selected{% endif %}>Español</option>
+            <option value="en" {% if preferencias.idioma == 'en' %}selected{% endif %}>English</option>
+            <option value="fr" {% if preferencias.idioma == 'fr' %}selected{% endif %}>Francés</option>
+          </select>
+        </div>
 
-      <div>
-        <label for="moneda">Moneda</label>
-        <select id="moneda" name="moneda">
-          <option value="dop" selected>DOP (RD$)</option>
-          <option value="usd">USD (US$)</option>
-        </select>
-      </div>
+        <div>
+          <label for="moneda">Moneda</label>
+          <select id="moneda" name="moneda">
+            <option value="dop" {% if preferencias.moneda == 'dop' %}selected{% endif %}>DOP (RD$)</option>
+            <option value="usd" {% if preferencias.moneda == 'usd' %}selected{% endif %}>USD (US$)</option>
+          </select>
+        </div>
 
-      <div>
-        <label for="tema">Tema</label>
-        <select id="tema" name="tema">
-          <option value="claro" selected>Claro</option>
-          <option value="oscuro">Oscuro</option>
-        </select>
-      </div>
+        <div>
+          <label for="tema">Tema</label>
+          <select id="tema" name="tema">
+            <option value="claro" {% if preferencias.tema == 'claro' %}selected{% endif %}>Claro</option>
+            <option value="oscuro" {% if preferencias.tema == 'oscuro' %}selected{% endif %}>Oscuro</option>
+          </select>
+        </div>
 
-      <div class="inputsConf">
-        <label for="inicio-automatico" class="inicio-automatico">Inicio automático</label>
-        <input type="checkbox" id="inicio-automatico" name="inicio-automatico" checked>
-      </div>
-		
-    <button type="submit" class="resbutton">Guardar cambios</button>
-    </form>
-  </section>
-</div>
+        <div class="inputsConf">
+          <label for="inicio-automatico" class="inicio-automatico">Inicio automático</label>
+          <input type="checkbox" id="inicio-automatico" name="inicio-automatico" {% if preferencias.inicio_automatico %}checked{% endif %}>
+        </div>
+
+        <button type="submit" class="resbutton">Guardar cambios</button>
+      </form>
+    </section>
+  </div>
 </body>
+
 </html>

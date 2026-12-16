@@ -1,8 +1,6 @@
 import json
-from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from users.decorators import permiso_requerido
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
@@ -12,7 +10,13 @@ from django.db import transaction
 from django.db.models import F, Sum
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from users.models import UserRole
+import subprocess
+import os
+import shutil
+from datetime import datetime
+from django.conf import settings
+from django.http import HttpResponse
+from users.models import UserRole, PreferenciasUsuario,  ConfiguracionImpuestos
 from django.contrib.auth import logout
 from .models import (
     CompanyProfile,
@@ -150,18 +154,47 @@ def perfilEmpresa(request):
     return render(request, 'A_G_E/configPerfilEmpresa.html', {'perfil': perfil})
 
 
-@login_required
-@permiso_requerido('usuarios', nivel=2)
+
 def usuarios(request):
     return render(request, 'A_G_E/configUsuario.html')
 
 
 def preferencias(request):
-    return render(request, 'A_G_E/preferencias.html')
+    preferencias, creado = PreferenciasUsuario.objects.get_or_create(
+        usuario=request.user
+    )
+    if request.method == 'POST':
+
+        idioma = request.POST.get('idioma')
+        moneda = request.POST.get('moneda')
+        tema = request.POST.get('tema')
+
+        if idioma in ['es', 'en', 'fr'] and moneda in ['dop', 'usd'] and tema in ['claro', 'oscuro']:
+            preferencias.idioma = idioma
+            preferencias.moneda = moneda
+            preferencias.tema = tema
+            preferencias.inicio_automatico = (
+                request.POST.get('inicio-automatico') == 'on')
+            preferencias.save()
+            return redirect('preferencias')
+    return render(request, 'A_G_E/preferencias.html', {'preferencias': preferencias})
 
 
+@login_required
 def impuestos(request):
-    return render(request, 'A_G_E/configImpuestos.html')
+    configuracion, creado = ConfiguracionImpuestos.objects.get_or_create(
+        usuario=request.user)
+
+    if request.method == 'POST':
+        comprobantes = request.POST.get('comprobantes')
+
+        if comprobantes in ['hab', 'des']:
+            configuracion.comprobantes = comprobantes
+            configuracion.save()
+
+        return redirect('impuestos')
+
+    return render(request,'A_G_E/configImpuestos.html',{'configuracion': configuracion})
 
 
 def respaldos(request):
@@ -1112,3 +1145,61 @@ def orden_produccion_api_detalle(request, orden_id):
 
 def error403(request, exception):
     return render(request, 'A_G_E/403.html', status=403)
+
+# Probando simulacion de copia de seguridad
+
+def buscar_mysqldump():
+    ruta = shutil.which('mysqldump')
+
+    if ruta:
+        return ruta
+
+    rutas = [
+        r'C:\xampp\mysql\bin\mysqldump.exe',
+        r'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe',
+        r'C:\Program Files\MariaDB 11.0\bin\mysqldump.exe',
+    ]
+
+    for ruta in rutas:
+        if os.path.isfile(ruta):
+            return ruta
+
+    return None
+
+@login_required
+def crear_respaldo(request):
+    if request.method != 'POST':
+        return HttpResponse(status=405)
+
+    db = settings.DATABASES['default']
+
+    mysqldump = buscar_mysqldump()
+
+    if not mysqldump:
+        return JsonResponse({
+            'error': 'No se encontró mysqldump en este equipo.'
+        }, status=500)
+
+    comando = [
+        mysqldump,
+        '--host=' + db['HOST'],
+        '--port=' + str(db['PORT']),
+        '--user=' + db['USER'],
+        '--single-transaction',
+        '--default-character-set=utf8mb4',
+        db['NAME']
+    ]
+    entorno = os.environ.copy()
+    entorno['MYSQL_PWD'] = db['PASSWORD']
+    try:
+        resultado = subprocess.run(
+            comando, capture_output=True, env=entorno, check=True)
+        nombre = datetime.now().strftime('respaldo_AGE_%Y%m%d_%H%M%S.sql')
+        respuesta = HttpResponse(
+            resultado.stdout, content_type='application/sql')
+        respuesta['Content-Disposition'] = (f'attachment; filename="{nombre}"')
+        return respuesta
+    except FileNotFoundError:
+        return HttpResponse('No se encontró mysqldump. Comprueba la instalación de MySQL.', status=500)
+    except subprocess.CalledProcessError:
+        return HttpResponse('No se pudo generar el respaldo de la base de datos.', status=500)
