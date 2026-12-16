@@ -156,8 +156,20 @@ def perfilEmpresa(request):
 
 
 def usuarios(request):
-    return render(request, 'A_G_E/configUsuario.html')
+    usuario = request.user
 
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+
+        if username and email:
+            usuario.username = username
+            usuario.email = email
+            usuario.save()
+
+    return render(request, 'A_G_E/configUsuario.html', {
+        'usuario': usuario
+    })
 
 def preferencias(request):
     preferencias, creado = PreferenciasUsuario.objects.get_or_create(
