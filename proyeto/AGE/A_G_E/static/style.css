@@ -8305,8 +8305,6 @@ body:not(.activee) .contenido-estadisticas .tarjeta-metodos-pago {
   margin-top: 20px;
 }
 
-/* MODO OSCURO - CLIENTES */
-
 body.activee .directorio-modulo {
   background: #202124;
   color: var(--colorenlaces);
@@ -8316,8 +8314,12 @@ body.activee .pagina-modulo-encabezado {
   color: var(--colorenlaces);
 }
 
+body.activee .pagina-modulo-encabezado .pagina-modulo-eyebrow {
+  color: #4d8dff;
+}
+
 body.activee .pagina-modulo-encabezado p {
-  color: #ccc;
+  color: #aab4c3;
 }
 
 body.activee .directorio-toolbar {
@@ -8362,4 +8364,237 @@ body.activee .tabla-clientes tr:hover td {
 body.activee .directorio-agregar {
   background: var(--colorseleccion);
   color: white;
+}
+
+/* Modo oscuro aniadir clientes */
+
+body.activee .registro-main {
+  background-color: #202124;
+}
+
+body.activee .registro-panel {
+  background-color: #202124;
+  border: 1px solid #555;
+  color: #f1f1f1;
+}
+
+body.activee .registro-encabezado {
+  background-color: #202124;
+  color: #f1f1f1;
+  border-bottom: 1px solid #444;
+}
+
+body.activee .registro-encabezado h2 {
+  color: #f1f1f1;
+}
+
+body.activee .registro-eyebrow {
+  color: #4d8dff;
+}
+
+body.activee .registro-cerrar {
+  color: #f1f1f1;
+  background-color: #292a2d;
+  border-color: #555;
+}
+
+body.activee .registro-cerrar:hover {
+  background-color: #3a3b3e;
+}
+
+body.activee .registro-campos label {
+  color: #e0e0e0;
+}
+
+body.activee .registro-campos input,
+body.activee .registro-campos textarea {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #777;
+}
+
+body.activee .registro-campos input:focus,
+body.activee .registro-campos textarea:focus {
+  border-color: #4d8dff;
+  outline: none;
+}
+
+body.activee .registro-campos input::placeholder,
+body.activee .registro-campos textarea::placeholder {
+  color: #aaa;
+  background-color: #202124;
+}
+
+body.activee .registro-campos input[type="date"] {
+  color-scheme: dark;
+}
+
+body.activee .registro-acciones {
+  border-color: #555;
+}
+
+body.activee .registro-principal {
+  background-color: #292a2d;
+  color: #fff;
+  border: 1px solid #888;
+}
+
+body.activee .registro-principal:hover {
+  background-color: #3a3b3e;
+  border-color: #4d8dff;
+}
+
+/* Cliente */
+
+body.activee .pagina-modulo-encabezado h2 {
+  color: #f1f1f1;
+}
+
+body.activee .tabla-clientes a,
+body.activee .tabla-clientes button {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #555;
+}
+
+body.activee .tabla-clientes a:hover,
+body.activee .tabla-clientes button:hover {
+  background-color: #3a3b3e;
+  border-color: #4d8dff;
+  color: #ffffff;
+}
+
+body.activee .proveedores-busqueda {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #555;
+}
+
+body.activee .proveedores-busqueda input {
+  background-color: transparent;
+  color: #f1f1f1;
+}
+
+body.activee .proveedores-busqueda input::placeholder {
+  color: #aaa;
+}
+
+body.activee .proveedores-tabla button,
+body.activee .proveedores-tabla a {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #555;
+}
+
+body.activee .proveedores-tabla button:hover,
+body.activee .proveedores-tabla a:hover {
+  background-color: #3a3b3e;
+  border-color: #4d8dff;
+  color: #ffffff;
+}
+
+body.activee .dialogo-proveedor label,
+body.activee .proveedor-detalle dt {
+  color: #aab4c3;
+}
+
+body.activee .proveedor-detalle dd {
+  color: #f1f1f1;
+}
+
+body.activee .operational-section-title.operational-full-width {
+  color: white;
+}
+
+body.activee .registro-campos label[for="area"] {
+  color: #e0e0e0;
+}
+
+body.activee .registro-campos #area {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #777;
+}
+
+body.activee .registro-campos #area:focus {
+  border-color: #4d8dff;
+  outline: none;
+}
+
+body.activee .registro-campos #area option {
+  background-color: #292a2d;
+  color: #f1f1f1;
+}
+
+body.activee .productos-busqueda {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #555;
+}
+
+body.activee .productos-busqueda input {
+  background-color: transparent;
+  color: #f1f1f1;
+}
+
+body.activee .productos-busqueda input::placeholder {
+  color: #aaa;
+}
+
+body.activee .tabla-productos button,
+body.activee .tabla-productos a {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #555;
+}
+
+body.activee .tabla-productos button:hover,
+body.activee .tabla-productos a:hover {
+  background-color: #3a3b3e;
+  border-color: #4d8dff;
+  color: #ffffff;
+}
+
+body.activee .dialogo-producto {
+  background-color: #202124;
+  color: #f1f1f1;
+  border: 1px solid #555;
+}
+
+body.activee .dialogo-producto::backdrop {
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+body.activee .dialogo-producto__encabezado {
+  background-color: #202124;
+  color: #f1f1f1;
+  border-bottom: 1px solid #444;
+}
+
+body.activee .dialogo-producto__eyebrow {
+  color: #4d8dff;
+}
+
+body.activee .dialogo-producto__cerrar-icono,
+body.activee .dialogo-producto__cerrar,
+body.activee .dialogo-eliminar__cancelar {
+  background-color: #292a2d;
+  color: #f1f1f1;
+  border: 1px solid #555;
+}
+
+body.activee .dialogo-producto__cerrar-icono:hover,
+body.activee .dialogo-producto__cerrar:hover,
+body.activee .dialogo-eliminar__cancelar:hover {
+  background-color: #3a3b3e;
+  border-color: #4d8dff;
+}
+
+body.activee .dialogo-producto__datos dt {
+  color: #cfcfcf;
+}
+
+body.activee .dialogo-producto__datos dd,
+body.activee .dialogo-eliminar__mensaje {
+  color: #f1f1f1;
 }
